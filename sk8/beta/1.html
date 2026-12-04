@@ -1,0 +1,4186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>ZYRO SKATE 3D — Complexo Esportivo · Demo Única (by labriolag)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       ZYRO SKATE 3D — ESTILOS (Tema Esportivo Ensolarado · Glassmorfismo Leve)
+       ========================================================================= */
+    :root {
+      --bg-dark: #0f172a;
+      --glass: rgba(15, 23, 42, 0.78);
+      --glass-strong: rgba(15, 23, 42, 0.94);
+      --border: rgba(255, 255, 255, 0.15);
+      --sky: #38bdf8;
+      --cyan: #22d3ee;
+      --gold: #facc15;
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --rose: #f43f5e;
+      --emerald: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --font-display: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
+      --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: var(--font-body);
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    input {
+      -webkit-user-select: text;
+      user-select: text;
+      font-family: inherit;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .display { font-family: var(--font-display); }
+    .hidden { display: none !important; }
+
+    /* Container WebGL 3D em tela cheia */
+    #viewport {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    #viewport canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tela de carregamento inicial */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(160deg, #0f172a, #1e293b);
+    }
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 4px solid rgba(56, 189, 248, 0.25);
+      border-top-color: var(--gold);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Erro amigável */
+    #err {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 200;
+      display: none;
+      background: rgba(159, 18, 57, 0.95);
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: 12px;
+      line-height: 1.45;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+
+    /* Glass utilities */
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Botões de ícone */
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      transition: transform 0.1s, background 0.15s;
+      pointer-events: auto;
+    }
+    .icon-btn:hover { background: rgba(30, 41, 59, 0.92); }
+    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn.accent {
+      background: var(--gold);
+      color: #0f172a;
+      border-color: transparent;
+    }
+    .icon-btn.accent:hover { background: #fde047; }
+    .icon-btn.muted { color: var(--muted); opacity: 0.8; }
+
+    .pill-btn {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      pointer-events: auto;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .pill-btn:hover { background: rgba(30, 41, 59, 0.92); }
+    .pill-btn:active { transform: scale(0.95); }
+
+    /* =========================================================================
+       TELA INICIAL (Start Screen sobre a pista 3D viva em órbita)
+       ========================================================================= */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        rgba(15, 23, 42, 0.45) 0%,
+        rgba(15, 23, 42, 0.04) 44%,
+        rgba(15, 23, 42, 0.78) 100%
+      );
+    }
+
+    .start-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .best-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      pointer-events: auto;
+    }
+    .best-pill .lbl {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #cbd5e1;
+    }
+    .best-pill .val {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 900;
+      color: #fde047;
+      line-height: 1;
+    }
+
+    .start-center {
+      text-align: center;
+      margin: auto 0;
+      padding: 8px 0;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: clamp(54px, 12vw, 96px);
+      line-height: 0.88;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-shadow: 0 6px 0 rgba(15, 23, 42, 0.92), 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+    .hero-title .c-sky { color: var(--sky); }
+    .hero-title .c-gold { color: #fde047; }
+
+    .hero-sub {
+      margin-top: 10px;
+      font-size: clamp(11px, 2.6vw, 14px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.96);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .start-dock {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding: 6px;
+      border-radius: 18px;
+    }
+
+    .mode-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 6px;
+      border-radius: 13px;
+      color: #e2e8f0;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .mode-btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .mode-btn .m-icon { font-size: 16px; margin-bottom: 2px; }
+    .mode-btn .m-name {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 18px;
+      line-height: 1;
+      letter-spacing: 0.03em;
+    }
+    .mode-btn .m-sub {
+      font-size: 10px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--muted);
+    }
+    .mode-btn.active {
+      color: #0f172a;
+      transform: scale(1.02);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    .mode-btn.active .m-sub { color: rgba(15, 23, 42, 0.8); }
+    .mode-btn.active[data-mode="skate"] { background: linear-gradient(135deg, #fb7185, #f59e0b); }
+    .mode-btn.active[data-mode="timed"] { background: linear-gradient(135deg, #38bdf8, #06b6d4); }
+    .mode-btn.active[data-mode="free"]  { background: linear-gradient(135deg, #34d399, #14b8a6); }
+
+    .diff-bar {
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 13px;
+    }
+    .diff-btn {
+      flex: 1;
+      padding: 7px 4px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #cbd5e1;
+      transition: background 0.15s, color 0.15s;
+    }
+    .diff-btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .diff-btn.active {
+      background: var(--gold);
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .cta-play {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 18px;
+      background: linear-gradient(90deg, #fbbf24, #fde047, #fbbf24);
+      color: #0f172a;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 27px;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 0 var(--amber-dark), 0 14px 30px rgba(0, 0, 0, 0.45);
+      transition: transform 0.08s, filter 0.15s, box-shadow 0.08s;
+    }
+    .cta-play:hover { filter: brightness(1.06); }
+    .cta-play:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--amber-dark), 0 6px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    .start-hint {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(241, 245, 249, 0.9);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    /* =========================================================================
+       HUD DURANTE O JOGO
+       ========================================================================= */
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Placar esquerdo */
+    .score-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 106px;
+    }
+    .score-box {
+      border-radius: 16px;
+      padding: 6px 14px;
+    }
+    #hud-score {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: clamp(28px, 5vw, 38px);
+      line-height: 1;
+      color: #fff;
+    }
+    #hud-best {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: #fde047;
+      margin-top: 2px;
+    }
+
+    #combo-box {
+      border-radius: 13px;
+      padding: 6px 12px;
+      border-color: rgba(250, 204, 21, 0.55);
+      max-width: 240px;
+    }
+    .combo-head {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    #combo-pts {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 20px;
+      line-height: 1;
+      color: #fde047;
+    }
+    #combo-mult {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--sky);
+    }
+    #combo-line {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(51, 65, 85, 0.9);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--sky));
+      transition: width 0.06s linear;
+    }
+
+    /* Centro: Timer ou S.K.A.T.E. */
+    .hud-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin: 0 auto;
+    }
+
+    #timer-box {
+      border-radius: 16px;
+      padding: 6px 16px;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: clamp(24px, 4.5vw, 32px);
+      line-height: 1;
+      letter-spacing: 0.06em;
+    }
+    #timer-box.urgent {
+      background: rgba(225, 29, 72, 0.88);
+      border-color: rgba(253, 164, 175, 0.7);
+      animation: pulseUrgent 0.6s ease-in-out infinite alternate;
+    }
+    @keyframes pulseUrgent { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+    #free-badge {
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--emerald);
+    }
+
+    /* Placar S.K.A.T.E. */
+    #skate-hud {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      max-width: min(370px, 60vw);
+    }
+    .skate-letters-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 16px;
+    }
+    .skate-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .skate-who {
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      margin-bottom: 3px;
+    }
+    .skate-who.you { color: var(--sky); }
+    .skate-who.ai  { color: #fb7185; }
+    .letters-row { display: flex; gap: 3px; }
+    .letter-chip {
+      width: 18px;
+      height: 22px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #64748b;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .letter-chip.hit-p { background: var(--rose); color: #fff; }
+    .letter-chip.hit-a { background: var(--gold); color: #0f172a; }
+    .letter-chip.stamp { animation: letterStamp 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.28); }
+    @keyframes letterStamp {
+      0% { transform: scale(2.2) rotate(-14deg); opacity: 0; }
+      65% { transform: scale(0.92) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .skate-vs {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    #skate-card {
+      width: 100%;
+      border-radius: 13px;
+      padding: 6px 12px;
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    #skate-card.tone-copy  { border-color: rgba(56, 189, 248, 0.72); }
+    #skate-card.tone-set   { border-color: rgba(52, 211, 153, 0.72); }
+    #skate-card.tone-good  { background: rgba(6, 78, 59, 0.86); border-color: rgba(52, 211, 153, 0.75); }
+    #skate-card.tone-bad   { background: rgba(136, 19, 55, 0.88); border-color: rgba(251, 113, 133, 0.8); }
+    #skate-card.tone-rival { border-color: rgba(250, 204, 21, 0.65); }
+
+    .skate-card-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    #skate-target-text {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: clamp(14px, 3vw, 18px);
+      line-height: 1.05;
+      letter-spacing: 0.03em;
+    }
+    #skate-turn-sec {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 13px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fde047;
+    }
+    #skate-turn-sec.urgent { background: var(--rose); color: #fff; }
+    #skate-hint-text {
+      font-size: 10px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    /* Direita: Ações + Menu rápido de spots */
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      pointer-events: auto;
+    }
+    #spot-menu {
+      position: absolute;
+      top: 44px;
+      right: 0;
+      width: 196px;
+      padding: 6px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 45;
+    }
+    .spot-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #f1f5f9;
+      text-align: left;
+      transition: background 0.12s;
+    }
+    .spot-item:hover { background: rgba(56, 189, 248, 0.22); }
+    .spot-item small { color: #fde047; font-size: 9px; letter-spacing: 0.06em; }
+
+    /* Popup de manobra central */
+    #popup {
+      position: fixed;
+      left: 50%;
+      top: 34%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #popup.show { animation: trickPop 0.92s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+    @keyframes trickPop {
+      0%   { opacity: 0; transform: translate(-50%, -42%) scale(0.45) rotate(-2deg); }
+      14%  { opacity: 1; transform: translate(-50%, -52%) scale(1.16) rotate(0.5deg); }
+      28%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      74%  { opacity: 1; transform: translate(-50%, -62%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -108%) scale(0.92); }
+    }
+    #popup-main {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: clamp(32px, 7.5vw, 50px);
+      line-height: 1;
+      letter-spacing: 0.03em;
+      color: #fff;
+      text-shadow: 0 4px 0 rgba(15, 23, 42, 0.92);
+    }
+    #popup.tone-clean #popup-main   { color: #fde047; text-shadow: 0 4px 0 rgba(120, 53, 15, 0.95); }
+    #popup.tone-bail #popup-main    { color: #fb7185; text-shadow: 0 4px 0 rgba(127, 29, 29, 0.95); }
+    #popup.tone-grind #popup-main   { color: #fef08a; text-shadow: 0 4px 0 rgba(113, 63, 18, 0.95); }
+    #popup.tone-wall #popup-main    { color: #67e8f9; text-shadow: 0 4px 0 rgba(8, 51, 68, 0.95); }
+    #popup.tone-special #popup-main { color: #bae6fd; text-shadow: 0 4px 0 rgba(15, 23, 42, 0.95); }
+    #popup-sub {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #fff;
+    }
+
+    /* Medidor Diegético GRIND MANUAL (SVG semicircular) */
+    #grind-gauge {
+      position: fixed;
+      left: 50%;
+      bottom: calc(38px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .gauge-svg-wrap { width: 196px; height: 98px; }
+    .gauge-card {
+      margin-top: 2px;
+      border-radius: 13px;
+      padding: 6px 14px;
+      border-color: rgba(250, 204, 21, 0.62);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .gauge-title {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .gauge-title.releasing { color: #fda4af; }
+    .sweet-badge {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--gold);
+      color: #0f172a;
+      font-size: 9px;
+      font-weight: 900;
+    }
+    .gauge-sub {
+      font-size: 9px;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.04em;
+    }
+
+    /* Barra WALL RIDE */
+    #wall-gauge {
+      position: fixed;
+      left: 50%;
+      bottom: calc(40px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      border-radius: 14px;
+      padding: 8px 16px;
+      border-color: rgba(34, 211, 238, 0.72);
+      text-align: center;
+    }
+    #wall-gauge .wg-title {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 21px;
+      line-height: 1;
+      color: #67e8f9;
+      letter-spacing: 0.06em;
+    }
+    #wall-gauge .wg-sub {
+      font-size: 9px;
+      font-weight: 800;
+      color: #e2e8f0;
+      letter-spacing: 0.06em;
+      margin-top: 4px;
+    }
+
+    /* Prompt contextual de proximidade */
+    #proximity-hint {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    /* Velocímetro compacto inferior esquerdo */
+    #speedo {
+      position: fixed;
+      left: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 12px;
+    }
+    #speed-num {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 18px;
+      line-height: 1;
+      min-width: 24px;
+      text-align: right;
+    }
+    .speed-meta span {
+      display: block;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      line-height: 1;
+    }
+    .speed-track {
+      width: 48px;
+      height: 4px;
+      border-radius: 99px;
+      background: #334155;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    #speed-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sky), var(--cyan), var(--gold));
+    }
+
+    .hud-credit {
+      position: fixed;
+      right: 14px;
+      bottom: 12px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(15, 23, 42, 0.55);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    /* =========================================================================
+       JOYSTICKS VIRTUAIS FLUTUANTES (Touch Mobile)
+       ========================================================================= */
+    .joy-base {
+      position: fixed;
+      width: 138px;
+      height: 138px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: radial-gradient(circle, rgba(15, 23, 42, 0.24), rgba(15, 23, 42, 0.64));
+      backdrop-filter: blur(4px);
+      transform: translate(-50%, -50%);
+      display: none;
+      z-index: 40;
+      pointer-events: none;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(56, 189, 248, 0.22);
+    }
+    .joy-base.joy-right {
+      border-color: rgba(251, 191, 36, 0.65);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(251, 191, 36, 0.22);
+    }
+    .joy-base.joy-grind {
+      border-color: #facc15;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.68), inset 0 0 22px rgba(250, 204, 21, 0.35);
+    }
+    .joy-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.92), rgba(2, 132, 199, 0.92));
+      border: 2.5px solid #e0f2fe;
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.6);
+      transform: translate(-50%, -50%);
+    }
+    .joy-right .joy-knob {
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.92), rgba(217, 119, 6, 0.92));
+      border-color: #fef3c7;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.6);
+    }
+    .joy-lbl {
+      position: absolute;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+      transition: color 0.08s, transform 0.08s;
+    }
+    .joy-lbl.active { color: #fde047; transform: scale(1.18); }
+
+    /* =========================================================================
+       MODAIS (Pause, Game Over, Ranking Local)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      overflow-y: auto;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 24px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      margin: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 32px;
+      line-height: 1;
+      letter-spacing: 0.03em;
+    }
+    .modal-eyebrow {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .btn-stack { display: flex; flex-direction: column; gap: 9px; }
+    .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-row-3 { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+    .m-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      transition: background 0.14s, transform 0.08s;
+    }
+    .m-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .m-btn:active { transform: scale(0.98); }
+    .m-btn.primary {
+      background: linear-gradient(90deg, #fbbf24, #fde047, #fbbf24);
+      color: #0f172a;
+      border: none;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: 0.06em;
+      box-shadow: 0 4px 0 var(--amber-dark);
+    }
+    .m-btn.emerald {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+    .m-btn.sky {
+      background: rgba(14, 165, 233, 0.18);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+      font-size: 12px;
+    }
+    .m-btn.ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .m-btn.ghost:hover { color: #fff; background: rgba(255,255,255,0.06); }
+
+    /* Lista de manobras */
+    .trick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .trick-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+    }
+    .trick-item .tn {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 14px;
+    }
+    .trick-item .tk { font-size: 10px; font-weight: 800; color: #fde047; }
+
+    .guide-tips {
+      margin: 10px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Ranking Local */
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+    .rank-row.top1 {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: rgba(250, 204, 21, 0.42);
+    }
+    .rank-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .rank-pos {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 16px;
+      width: 24px;
+      text-align: center;
+      color: #64748b;
+    }
+    .rank-row.top1 .rank-pos { color: #fde047; }
+    .rank-name { font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank-meta { font-size: 10px; font-weight: 600; color: var(--muted); }
+    .rank-pts {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 19px;
+      color: var(--sky);
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Estatísticas de Fim de Jogo */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 14px 0;
+    }
+    .stat-box {
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 4px;
+      text-align: center;
+    }
+    .stat-val {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 19px;
+      color: #fde047;
+      line-height: 1;
+    }
+    .stat-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .save-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .save-input {
+      flex: 1;
+      border-radius: 11px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fff;
+      text-transform: uppercase;
+      outline: none;
+    }
+    .save-input:focus { border-color: var(--sky); }
+    .save-btn {
+      padding: 0 16px;
+      border-radius: 11px;
+      background: var(--sky);
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .save-btn.saved {
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
+      cursor: default;
+    }
+
+    .modal-foot {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 99px; }
+
+    @media (max-width: 600px) {
+      .hide-sm { display: none !important; }
+      .letter-chip { width: 15px; height: 19px; font-size: 11px; }
+      .hud-credit { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Viewport 3D em tela cheia -->
+  <div id="viewport"></div>
+
+  <!-- Loader enquanto Three.js carrega -->
+  <div id="loader">
+    <div class="spinner"></div>
+    <div class="display" style="font-size:24px;font-weight:900;font-style:italic;letter-spacing:0.08em;color:#fde047">
+      CARREGANDO COMPLEXO 3D...
+    </div>
+    <div style="font-size:11px;color:#94a3b8;font-weight:600">ZYRO SKATE 3D · by labriolag</div>
+  </div>
+
+  <!-- Banner de erro amigável -->
+  <div id="err"></div>
+
+  <!-- =========================================================================
+       TELA INICIAL (START SCREEN)
+       ========================================================================= -->
+  <section id="start-screen" class="hidden">
+    <div class="start-top">
+      <div class="best-pill glass">
+        <span>🏆</span>
+        <span class="lbl">RECORDE</span>
+        <span class="val" id="start-best">12.450</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button id="start-rank-btn" class="pill-btn glass" type="button">
+          <span>🏆</span><span class="hide-sm">RANKING</span>
+        </button>
+        <button id="start-audio-btn" class="icon-btn glass" type="button" aria-label="Som">🔊</button>
+      </div>
+    </div>
+
+    <div class="start-center">
+      <div class="brand-tag">⚡ Complexo Esportivo · by labriolag</div>
+      <h1 class="hero-title">
+        ZYRO <span class="c-sky">SKATE</span> <span class="c-gold">3D</span>
+      </h1>
+      <p class="hero-sub">Grind Manual · Wall Ride · Duelo S.K.A.T.E. vs KRONOS</p>
+    </div>
+
+    <div class="start-dock">
+      <div class="mode-grid glass" id="mode-selector">
+        <button class="mode-btn active" type="button" data-mode="skate">
+          <span class="m-icon">⚔️</span>
+          <span class="m-name">S.K.A.T.E.</span>
+          <span class="m-sub">1v1 Rival</span>
+        </button>
+        <button class="mode-btn" type="button" data-mode="timed">
+          <span class="m-icon">⏱️</span>
+          <span class="m-name">SESSÃO</span>
+          <span class="m-sub">2:00 Min</span>
+        </button>
+        <button class="mode-btn" type="button" data-mode="free">
+          <span class="m-icon">∞</span>
+          <span class="m-name">LIVRE</span>
+          <span class="m-sub">Sem limite</span>
+        </button>
+      </div>
+
+      <div class="diff-bar glass" id="diff-selector">
+        <button class="diff-btn" type="button" data-diff="easy">INICIANTE</button>
+        <button class="diff-btn active" type="button" data-diff="pro">PRO</button>
+        <button class="diff-btn" type="button" data-diff="legend">LENDA</button>
+      </div>
+
+      <button id="start-play-btn" class="cta-play" type="button">
+        <span>▶</span> COMEÇAR
+      </button>
+
+      <div class="start-hint" id="start-hint">
+        WASD: move &amp; segura grind · ESPAÇO: ollie/wallie · J K L U I O N / 1-7: manobras
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       HUD DE JOGO
+       ========================================================================= -->
+  <section id="hud" class="hidden">
+    <div class="hud-top">
+      <!-- Pontuação e Combo -->
+      <div class="score-col">
+        <div class="score-box glass">
+          <div id="hud-score">0</div>
+          <div id="hud-best">BEST 0</div>
+        </div>
+        <div id="combo-box" class="glass hidden">
+          <div class="combo-head">
+            <span id="combo-pts">0</span>
+            <span id="combo-mult">×1</span>
+          </div>
+          <div id="combo-line"></div>
+          <div class="bar-track"><div id="combo-bar" class="bar-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- Centro: Timer / Livre / Duelo S.K.A.T.E. -->
+      <div class="hud-center">
+        <div id="timer-box" class="glass hidden">2:00</div>
+        <div id="free-badge" class="glass hide-sm hidden">MODO LIVRE ∞</div>
+
+        <div id="skate-hud" class="hidden">
+          <div class="skate-letters-bar glass">
+            <div class="skate-side">
+              <div class="skate-who you">VOCÊ</div>
+              <div class="letters-row" id="skate-p-letters"></div>
+            </div>
+            <div class="skate-vs">VS</div>
+            <div class="skate-side">
+              <div class="skate-who ai">KRONOS</div>
+              <div class="letters-row" id="skate-a-letters"></div>
+            </div>
+          </div>
+
+          <div id="skate-card" class="glass tone-rival">
+            <div class="skate-card-row">
+              <span id="skate-target-arrow">⭐</span>
+              <span id="skate-target-text">KRONOS VAI MANDAR...</span>
+              <span id="skate-turn-sec" class="hidden">14s</span>
+            </div>
+            <div id="skate-hint-text" class="hidden"></div>
+            <div id="skate-bar-wrap" class="bar-track hidden">
+              <div id="skate-bar" class="bar-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botões de ação (topo direito) -->
+      <div class="hud-actions" data-ui-interactive>
+        <button id="spot-btn" class="pill-btn glass" type="button" title="Teleporte rápido de demonstração (T)">
+          <span>📍</span><span class="hide-sm">SPOTS</span>
+        </button>
+        <button id="cam-btn" class="icon-btn glass hide-sm" type="button" title="Alternar câmera (C)" aria-label="Câmera">📷</button>
+        <button id="reset-btn" class="icon-btn glass" type="button" title="Reposicionar (R)" aria-label="Reposicionar">↺</button>
+        <button id="audio-btn" class="icon-btn glass" type="button" title="Som (M)" aria-label="Som">🔊</button>
+        <button id="pause-btn" class="icon-btn accent" type="button" title="Pausar (P / Esc)" aria-label="Pausar">⏸</button>
+
+        <!-- Dropdown rápido de Spots para testar cada mecânica na hora -->
+        <div id="spot-menu" class="glass hidden">
+          <button class="spot-item" type="button" data-spot="ramp">
+            <span>🛹 Pista / Mini Ramp</span><small>AIR</small>
+          </button>
+          <button class="spot-item" type="button" data-spot="rail">
+            <span>⚡ Mega Rail Frontal</span><small>GRIND</small>
+          </button>
+          <button class="spot-item" type="button" data-spot="wall">
+            <span>🧱 Mural Wall Ride</span><small>WALL</small>
+          </button>
+          <button class="spot-item" type="button" data-spot="downrail">
+            <span>🔥 Down Rail Topo</span><small>DROP</small>
+          </button>
+          <button class="spot-item" type="button" data-spot="court">
+            <span>🏀 Quadra de Basquete</span><small>GLASS</small>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popup de manobra -->
+    <div id="popup">
+      <div id="popup-main">OLLIE</div>
+      <div id="popup-sub" class="hidden"></div>
+    </div>
+
+    <!-- Medidor SVG de equilíbrio do GRIND MANUAL -->
+    <div id="grind-gauge" class="hidden">
+      <div class="gauge-svg-wrap">
+        <svg viewBox="0 0 200 104" width="100%" height="100%" style="overflow:visible;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.45))">
+          <path d="M 20 92 A 80 80 0 0 1 180 92" fill="none" stroke="rgba(15,23,42,0.88)" stroke-width="18" stroke-linecap="round" />
+          <path d="M 20 92 A 80 80 0 0 1 48 34" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" />
+          <path d="M 152 34 A 80 80 0 0 1 180 92" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" />
+          <path d="M 48 34 A 80 80 0 0 1 152 34" fill="none" stroke="#38bdf8" stroke-width="10" />
+          <path d="M 79 15 A 80 80 0 0 1 121 15" fill="none" stroke="#facc15" stroke-width="12" stroke-linecap="round" />
+          <g id="grind-needle" transform="translate(100, 92) rotate(0)">
+            <line id="grind-needle-line" x1="0" y1="0" x2="0" y2="-78" stroke="#fde047" stroke-width="5" stroke-linecap="round" />
+            <circle id="grind-needle-dot" cx="0" cy="-78" r="7" fill="#facc15" stroke="#0f172a" stroke-width="2.5" />
+          </g>
+          <circle cx="100" cy="92" r="8" fill="#f8fafc" stroke="#0f172a" stroke-width="3" />
+        </svg>
+      </div>
+      <div class="gauge-card glass">
+        <div id="grind-title" class="gauge-title">
+          <span id="grind-lock-icon">🔒</span>
+          <span id="grind-type-txt">50-50 GRIND</span>
+          <span id="grind-sweet" class="sweet-badge hidden">1.5×</span>
+        </div>
+        <div class="bar-track" style="width:148px;height:6px;margin-top:0">
+          <div id="grind-hold-bar" class="bar-fill" style="background:#facc15"></div>
+        </div>
+        <div id="grind-sub" class="gauge-sub">SEGURE TECLA/SHIFT · W/S EQUILIBRA · ESPAÇO = POP</div>
+      </div>
+    </div>
+
+    <!-- Barra WALL RIDE -->
+    <div id="wall-gauge" class="glass hidden">
+      <div class="wg-title">WALL RIDE!</div>
+      <div class="bar-track" style="width:162px;height:6px">
+        <div id="wall-bar" class="bar-fill" style="background:linear-gradient(90deg,#22d3ee,#facc15)"></div>
+      </div>
+      <div id="wall-sub" class="wg-sub">ESPAÇO / MANOBRA = WALLIE POP!</div>
+    </div>
+
+    <!-- Dica contextual de proximidade -->
+    <div id="proximity-hint" class="glass hidden"></div>
+
+    <!-- Velocímetro -->
+    <div id="speedo" class="glass">
+      <span id="speed-num">0</span>
+      <div class="speed-meta">
+        <span>KM/H</span>
+        <div class="speed-track"><div id="speed-bar"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-credit">by labriolag</div>
+  </section>
+
+  <!-- =========================================================================
+       MODAL: PAUSA & GUIA DE MANOBRAS
+       ========================================================================= -->
+  <div id="pause-modal" class="modal-backdrop hidden" data-ui-interactive>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">ZYRO SKATE 3D</div>
+          <div class="modal-title">PAUSADO</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.1em">PONTOS</div>
+          <div id="pause-score" class="display" style="font-size:26px;font-weight:900;font-style:italic;color:#38bdf8;line-height:1">0</div>
+        </div>
+      </div>
+
+      <div id="pause-main-view" class="btn-stack">
+        <button id="pm-resume" class="m-btn primary" type="button">▶ CONTINUAR</button>
+        <button id="pm-restart" class="m-btn" type="button">↺ REINICIAR PARTIDA</button>
+        <button id="pm-finish-free" class="m-btn emerald hidden" type="button">🏁 ENCERRAR E SALVAR RECORDE</button>
+        <div class="btn-row-2">
+          <button id="pm-audio" class="m-btn" type="button">🔊 SOM: ON</button>
+          <button id="pm-cam" class="m-btn" type="button">📷 DINÂMICA</button>
+        </div>
+        <button id="pm-guide" class="m-btn sky" type="button">📖 LISTA DE MANOBRAS</button>
+        <button id="pm-title" class="m-btn ghost" type="button">🏠 MENU PRINCIPAL</button>
+      </div>
+
+      <div id="pause-guide-view" class="hidden">
+        <div id="guide-trick-list" class="trick-grid"></div>
+        <div class="guide-tips">
+          <div><b style="color:#fde047">⚡ GRIND MANUAL:</b> pule no corrimão e <b>segure</b> o direcional (ou Shift). Equilibre com <b>W/S</b> ou deslize <b>◀ ▶</b> no toque. Solte para sair limpo!</div>
+          <div><b style="color:#67e8f9">🧱 WALL RIDE:</b> corra paralelo aos murais pintados ou vidros da quadra e pule! Pressione <b>ESPAÇO</b> ou faça flick para <b>WALLIE POP</b>!</div>
+          <div><b style="color:#fb7185">⚔️ S.K.A.T.E.:</b> copie a manobra de KRONOS antes do tempo acabar e depois ataque com a sua. Na letra <b>"E"</b> você ganha 1 última chance!</div>
+        </div>
+        <button id="pm-guide-back" class="m-btn" type="button">VOLTAR</button>
+      </div>
+
+      <div class="modal-foot">by labriolag · HTML único</div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: RANKING LOCAL (TELA INICIAL)
+       ========================================================================= -->
+  <div id="rank-modal" class="modal-backdrop hidden" data-ui-interactive>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:22px">🏆</span>
+          <div class="modal-title" style="font-size:26px">RANKING LOCAL</div>
+        </div>
+        <button id="rank-close" class="icon-btn" style="background:rgba(255,255,255,0.1)" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div id="rank-modal-list" class="rank-list"></div>
+      <div style="display:flex;justify-content:center;margin-top:10px">
+        <button id="rank-reset-demo" class="m-btn ghost" style="width:auto;padding:6px 10px;font-size:10px" type="button">
+          ↺ Restaurar dados de exemplo
+        </button>
+      </div>
+      <div class="modal-foot">ZYRO SKATE 3D · by labriolag</div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: FIM DE JOGO (GAME OVER / RESULTADO)
+       ========================================================================= -->
+  <div id="gameover-modal" class="modal-backdrop hidden" data-ui-interactive>
+    <div class="modal-card" style="max-width:430px">
+      <div style="text-align:center">
+        <div id="go-new-best" class="brand-tag hidden">✨ NOVO RECORDE!</div>
+        <div id="go-title" class="modal-title" style="font-size:42px;color:#38bdf8">TEMPO ESGOTADO!</div>
+        <div id="go-skate-pill" class="hidden" style="margin-top:8px;display:inline-flex;gap:8px;padding:5px 12px;border-radius:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);font-size:11px;font-weight:800"></div>
+        <div class="display" style="margin-top:10px;font-size:50px;font-weight:900;font-style:italic;line-height:1">
+          <span id="go-score">0</span>
+          <span style="font-size:16px;color:#94a3b8;font-style:normal;margin-left:4px">PTS</span>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box"><div id="st-combo" class="stat-val">×1</div><div class="stat-lbl">COMBO</div></div>
+        <div class="stat-box"><div id="st-tricks" class="stat-val">0</div><div class="stat-lbl">MANOBRAS</div></div>
+        <div class="stat-box"><div id="st-grind" class="stat-val">0.0s</div><div class="stat-lbl">MAX GRIND</div></div>
+        <div class="stat-box"><div id="st-walls" class="stat-val">0</div><div class="stat-lbl">WALLS</div></div>
+      </div>
+
+      <form id="go-save-form" class="save-form">
+        <input id="go-name-input" class="save-input" type="text" maxlength="12" placeholder="SEU NOME" />
+        <button id="go-save-btn" class="save-btn" type="submit">SALVAR</button>
+      </form>
+
+      <div style="font-size:10px;font-weight:900;letter-spacing:0.15em;color:#94a3b8;margin-bottom:6px">
+        🏆 TOP RANKING LOCAL
+      </div>
+      <div id="go-rank-list" class="rank-list" style="max-height:150px"></div>
+
+      <div class="btn-row-3" style="margin-top:14px">
+        <button id="go-menu" class="m-btn" type="button">🏠 MENU</button>
+        <button id="go-replay" class="m-btn primary" type="button">↺ JOGAR DE NOVO</button>
+      </div>
+
+      <div class="modal-foot">ZYRO SKATE 3D · by labriolag</div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SCRIPT PRINCIPAL — MOTOR 3D COMPLETO EM ARQUIVO ÚNICO
+       ========================================================================= -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* =========================================================================
+       1. UTILITÁRIOS, CONFIGURAÇÕES, MANOBRAS & DADOS DE EXEMPLO REALISTAS
+       ========================================================================= */
+    var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+    var fmt = function (n) {
+      try { return Math.round(n).toLocaleString('pt-BR'); } catch (e) { return String(Math.round(n)); }
+    };
+
+    function showErr(msg) {
+      var el = document.getElementById('err');
+      var ld = document.getElementById('loader');
+      if (ld) ld.classList.add('hidden');
+      if (!el) return;
+      el.textContent = '⚠ ' + msg;
+      el.style.display = 'block';
+    }
+    window.addEventListener('error', function (ev) {
+      if (ev && ev.message) showErr(ev.message);
+    });
+
+    var store = {
+      get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+      set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+    };
+
+    var SCORES_KEY = 'zyro_skate_demo_scores_v1';
+    var BEST_KEY = 'zyro_skate_best';
+    var NAME_KEY = 'zyro_skate_player_name';
+
+    /** Dados de exemplo realistas para o ranking local funcionar de imediato */
+    var SEED_SCORES = [
+      { id: 's1', name: 'LABRIOLAG', score: 12450, mode: 'timed', bestCombo: 9, date: '18/05', badge: '2:00' },
+      { id: 's2', name: 'KRONOS_AI', score: 9840,  mode: 'skate', bestCombo: 7, date: '18/05', badge: 'LENDA' },
+      { id: 's3', name: 'GUI_FLIP',  score: 7620,  mode: 'timed', bestCombo: 6, date: '17/05', badge: '2:00' },
+      { id: 's4', name: 'BIA_WALL',  score: 6150,  mode: 'skate', bestCombo: 6, date: '16/05', badge: 'PRO' },
+      { id: 's5', name: 'CAIO_RAIL', score: 4880,  mode: 'free',  bestCombo: 5, date: '15/05', badge: '∞' },
+      { id: 's6', name: 'RAFA_SP',   score: 3420,  mode: 'timed', bestCombo: 4, date: '14/05', badge: '2:00' }
+    ];
+
+    function loadHighScores() {
+      var raw = store.get(SCORES_KEY);
+      if (!raw) return SEED_SCORES.slice();
+      try {
+        var parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : SEED_SCORES.slice();
+      } catch (e) {
+        return SEED_SCORES.slice();
+      }
+    }
+
+    function saveHighScore(entry) {
+      var list = loadHighScores();
+      var now = new Date();
+      var dStr = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0');
+      var cleanName = (entry.name || 'SKATER').trim().toUpperCase().slice(0, 12) || 'SKATER';
+      list.push({
+        id: String(Date.now()) + Math.random().toString(36).slice(2, 5),
+        name: cleanName,
+        score: Math.round(entry.score),
+        mode: entry.mode,
+        bestCombo: entry.bestCombo,
+        date: dStr,
+        badge: entry.badge
+      });
+      list.sort(function (a, b) { return b.score - a.score; });
+      list = list.slice(0, 10);
+      store.set(SCORES_KEY, JSON.stringify(list));
+      store.set(NAME_KEY, cleanName);
+      var prevBest = Number(store.get(BEST_KEY) || 0) || 0;
+      if (entry.score > prevBest) store.set(BEST_KEY, String(Math.round(entry.score)));
+      return list;
+    }
+
+    function resetDemoScores() {
+      store.set(SCORES_KEY, JSON.stringify(SEED_SCORES));
+      return SEED_SCORES.slice();
+    }
+
+    /** Catálogo de manobras mapeadas em 8 direções (0° = direita, sentido horário) */
+    var TRICKS = [
+      { id: 'heelflip',   name: 'HEELFLIP',   short: 'HEEL',   pts: 140, ax: 0,           ay: 0,          az:  Math.PI * 2, arrow: '➡️', keyHint: 'L / 1',  diff: 1 },
+      { id: 'tailgrab',   name: 'TAILGRAB',   short: 'TAIL',   pts: 170, ax: 0.45,        ay: 0,          az: -Math.PI,     arrow: '↘️', keyHint: 'N / 2',  diff: 2, grab: 'tail' },
+      { id: 'shoveit',    name: 'SHOVE-IT',   short: 'SHOVE',  pts: 130, ax: 0,           ay: Math.PI*2,  az:  0,           arrow: '⬇️', keyHint: 'K / 3',  diff: 1 },
+      { id: 'nosegrab',   name: 'NOSEGRAB',   short: 'NOSE',   pts: 170, ax: Math.PI,     ay: 0,          az:  0,           arrow: '↙️', keyHint: 'O / 4',  diff: 2, grab: 'nose' },
+      { id: 'kickflip',   name: 'KICKFLIP',   short: 'KICK',   pts: 140, ax: 0,           ay: 0,          az: -Math.PI * 2, arrow: '⬅️', keyHint: 'J / 5',  diff: 1 },
+      { id: 'tre',        name: '360 FLIP',   short: '360',    pts: 280, ax: 0,           ay: Math.PI*2,  az: -Math.PI * 2, arrow: '↖️', keyHint: 'U / 6',  diff: 3 },
+      { id: 'ollie',      name: 'OLLIE',      short: 'OLLIE',  pts: 0,   ax: 0,           ay: 0,          az:  0,           arrow: '⬆️', keyHint: 'ESPAÇO', diff: 1, jump: true },
+      { id: 'impossible', name: 'IMPOSSIBLE', short: 'IMPOS.', pts: 250, ax: -Math.PI*2,  ay: 0,          az:  0,           arrow: '↗️', keyHint: 'I / 7',  diff: 3 }
+    ];
+
+    /** Desafios especiais do modo S.K.A.T.E. */
+    var SPECIAL_CHALLENGES = [
+      { id: 'grind',    name: 'GRIND MANUAL', arrow: '⚡', hint: 'Pule no corrimão e segure o direcional por 0.5s', diff: 2 },
+      { id: 'wallride', name: 'WALL RIDE',    arrow: '🧱', hint: 'Aproxime rápido e pule na parede pintada',        diff: 2 },
+      { id: 'wallie',   name: 'WALLIE POP',   arrow: '🚀', hint: 'Pressione ESPAÇO/flick saindo de um Wall Ride',   diff: 3 }
+    ];
+
+    var SKATE_LETTERS = ['S', 'K', 'A', 'T', 'E'];
+    var DIFF_CFG = {
+      easy:   { label: 'INICIANTE', aiCopyBase: 0.46, aiFailHard: 0.16, turnSec: 16, specials: false },
+      pro:    { label: 'PRO',       aiCopyBase: 0.68, aiFailHard: 0.14, turnSec: 14, specials: true  },
+      legend: { label: 'LENDA',     aiCopyBase: 0.84, aiFailHard: 0.11, turnSec: 12, specials: true  }
+    };
+
+    /** Pontos de teleporte rápido para demonstração imediata das mecânicas */
+    var DEMO_SPOTS = {
+      ramp:     { x: 4.5,   z: 0.0,  heading:  Math.PI / 2, label: 'PISTA PRINCIPAL', sub: 'MINI RAMP & CAIXOTES' },
+      rail:     { x: -10.5, z: 9.6,  heading:  Math.PI / 2, label: 'MEGA RAIL',       sub: 'PULE + SEGURE NO TRILHO' },
+      wall:     { x: -8.2,  z: -4.6, heading:  Math.PI / 2, label: 'MURAL WALL RIDE', sub: 'ACELERE → E PULE NA PAREDE' },
+      downrail: { x: 11.8,  z: -1.5, heading: -Math.PI / 2, label: 'DOWN RAIL',       sub: 'DESÇA ← E TRAVE NO TRILHO' },
+      court:    { x: 30.8,  z: 1.0,  heading:  0,           label: 'QUADRA BASQUETE', sub: 'VIDROS ESCALÁVEIS' }
+    };
+
+    var isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    var TIMED_SECONDS = 120;
+
+    /* =========================================================================
+       2. MOTOR DE ÁUDIO PROCEDURAL (Web Audio API — zero arquivos externos)
+       ========================================================================= */
+    var sound = (function () {
+      var ctx = null;
+      var muted = store.get('zyro_skate_muted') === '1';
+      var noiseBuf = null;
+      var rollGain = null, rollFilter = null;
+      var grindGain = null, grindOsc = null, grindNoiseGain = null;
+      var wallGain = null, wallFilter = null;
+
+      function ensure() {
+        if (muted) return false;
+        try {
+          if (!ctx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            ctx = new AC();
+            var sr = ctx.sampleRate || 44100;
+            noiseBuf = ctx.createBuffer(1, sr * 2, sr);
+            var ch = noiseBuf.getChannelData(0);
+            for (var i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+
+            // Rolagem contínua das rodas
+            var rSrc = ctx.createBufferSource();
+            rSrc.buffer = noiseBuf; rSrc.loop = true;
+            rollFilter = ctx.createBiquadFilter();
+            rollFilter.type = 'bandpass'; rollFilter.frequency.value = 300; rollFilter.Q.value = 1.4;
+            rollGain = ctx.createGain(); rollGain.gain.value = 0;
+            rSrc.connect(rollFilter); rollFilter.connect(rollGain); rollGain.connect(ctx.destination);
+            rSrc.start();
+
+            // Atrito metálico de Grind (serra + faísca aguda)
+            grindOsc = ctx.createOscillator();
+            grindOsc.type = 'sawtooth'; grindOsc.frequency.value = 155;
+            var gF = ctx.createBiquadFilter();
+            gF.type = 'bandpass'; gF.frequency.value = 1650; gF.Q.value = 3.8;
+            grindGain = ctx.createGain(); grindGain.gain.value = 0;
+            grindOsc.connect(gF); gF.connect(grindGain); grindGain.connect(ctx.destination);
+            grindOsc.start();
+
+            var gnSrc = ctx.createBufferSource();
+            gnSrc.buffer = noiseBuf; gnSrc.loop = true;
+            var gnF = ctx.createBiquadFilter(); gnF.type = 'highpass'; gnF.frequency.value = 2600;
+            grindNoiseGain = ctx.createGain(); grindNoiseGain.gain.value = 0;
+            gnSrc.connect(gnF); gnF.connect(grindNoiseGain); grindNoiseGain.connect(ctx.destination);
+            gnSrc.start();
+
+            // Atrito / whoosh de Wall Ride
+            var wSrc = ctx.createBufferSource();
+            wSrc.buffer = noiseBuf; wSrc.loop = true;
+            wallFilter = ctx.createBiquadFilter();
+            wallFilter.type = 'bandpass'; wallFilter.frequency.value = 820; wallFilter.Q.value = 2.2;
+            wallGain = ctx.createGain(); wallGain.gain.value = 0;
+            wSrc.connect(wallFilter); wallFilter.connect(wallGain); wallGain.connect(ctx.destination);
+            wSrc.start();
+          }
+          if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+          return true;
+        } catch (e) { return false; }
+      }
+
+      function playOllie(isWallie) {
+        if (!ensure()) return;
+        var now = ctx.currentTime;
+        if (noiseBuf) {
+          var s = ctx.createBufferSource(); s.buffer = noiseBuf;
+          var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = isWallie ? 2200 : 1650; f.Q.value = 1.6;
+          var g = ctx.createGain(); g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(now); s.stop(now + 0.06);
+        }
+        var o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(isWallie ? 180 : 135, now);
+        o.frequency.exponentialRampToValueAtTime(isWallie ? 480 : 350, now + 0.11);
+        og.gain.setValueAtTime(0.17, now); og.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        o.connect(og); og.connect(ctx.destination); o.start(now); o.stop(now + 0.14);
+      }
+
+      function playTrick(combo) {
+        if (!ensure()) return;
+        var now = ctx.currentTime;
+        var base = 420 * Math.pow(1.06, Math.min(combo, 14));
+        [base, base * 1.25].forEach(function (freq, i) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(freq, now + i * 0.048);
+          g.gain.setValueAtTime(0.095, now + i * 0.048);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.048 + 0.16);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now + i * 0.048); o.stop(now + i * 0.048 + 0.17);
+        });
+      }
+
+      function playGrindLock() {
+        if (!ensure()) return;
+        var now = ctx.currentTime;
+        var o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(980, now); o.frequency.exponentialRampToValueAtTime(420, now + 0.08);
+        f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 3;
+        g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.095);
+      }
+
+      function playWallAttach() {
+        if (!ensure()) return;
+        var now = ctx.currentTime;
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(220, now); o.frequency.exponentialRampToValueAtTime(520, now + 0.09);
+        g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.12);
+      }
+
+      function playLand(intensity, isClean) {
+        if (!ensure() || !noiseBuf) return;
+        var now = ctx.currentTime;
+        var s = ctx.createBufferSource(); s.buffer = noiseBuf;
+        var f = ctx.createBiquadFilter(); f.type = 'lowpass';
+        f.frequency.setValueAtTime(680, now); f.frequency.exponentialRampToValueAtTime(120, now + 0.13);
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(Math.min(0.25, 0.07 + (intensity || 0) * 0.015), now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(now); s.stop(now + 0.15);
+        if (isClean) {
+          [523.25, 659.25, 783.99, 1046.5].forEach(function (fr, i) {
+            var o = ctx.createOscillator(), og = ctx.createGain();
+            o.type = 'triangle'; o.frequency.setValueAtTime(fr, now + i * 0.04);
+            og.gain.setValueAtTime(0.07, now + i * 0.04); og.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.22);
+            o.connect(og); og.connect(ctx.destination); o.start(now + i * 0.04); o.stop(now + i * 0.04 + 0.23);
+          });
+        }
+      }
+
+      function playComboBank(combo) {
+        if (!ensure() || combo < 2) return;
+        var now = ctx.currentTime, root = 392 * Math.pow(1.04, Math.min(combo, 10));
+        [root, root * 1.25, root * 1.5].forEach(function (fr, i) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(fr, now + i * 0.038);
+          g.gain.setValueAtTime(0.08, now + i * 0.038); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.038 + 0.24);
+          o.connect(g); g.connect(ctx.destination); o.start(now + i * 0.038); o.stop(now + i * 0.038 + 0.25);
+        });
+      }
+
+      function playBail() {
+        if (!ensure()) return;
+        var now = ctx.currentTime;
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(200, now); o.frequency.exponentialRampToValueAtTime(55, now + 0.3);
+        g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.33);
+        if (noiseBuf) {
+          [0, 0.09, 0.17].forEach(function (d, i) {
+            var s = ctx.createBufferSource(); s.buffer = noiseBuf;
+            var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700 + i * 240;
+            var ng = ctx.createGain(); ng.gain.setValueAtTime(0.1 / (i + 1), now + d); ng.gain.exponentialRampToValueAtTime(0.001, now + d + 0.07);
+            s.connect(f); f.connect(ng); ng.connect(ctx.destination); s.start(now + d); s.stop(now + d + 0.08);
+          });
+        }
+      }
+
+      function playNotes(notes, type, step, dur, vol) {
+        if (!ensure()) return;
+        var now = ctx.currentTime;
+        notes.forEach(function (fr, i) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = type; o.frequency.setValueAtTime(fr, now + i * step);
+          g.gain.setValueAtTime(vol, now + i * step); g.gain.exponentialRampToValueAtTime(0.001, now + i * step + dur);
+          o.connect(g); g.connect(ctx.destination); o.start(now + i * step); o.stop(now + i * step + dur + 0.02);
+        });
+      }
+
+      function updateContinuous(speed, grounded, grinding, wallRiding, surface) {
+        if (!ctx || muted || ctx.state !== 'running') {
+          if (rollGain) rollGain.gain.value = 0;
+          if (grindGain) grindGain.gain.value = 0;
+          if (grindNoiseGain) grindNoiseGain.gain.value = 0;
+          if (wallGain) wallGain.gain.value = 0;
+          return;
+        }
+        var now = ctx.currentTime;
+        var sp = Math.min((speed || 0) / 18, 1);
+        if (grounded && !grinding && !wallRiding && sp > 0.05) {
+          var sm = surface === 'grass' ? 0.65 : (surface === 'court' ? 0.85 : 1);
+          var bf = surface === 'grass' ? 140 : (surface === 'court' ? 380 : 250);
+          rollGain.gain.setTargetAtTime((0.012 + sp * 0.056) * sm, now, 0.04);
+          rollFilter.frequency.setTargetAtTime(bf + sp * 650, now, 0.04);
+        } else {
+          rollGain.gain.setTargetAtTime(0, now, 0.04);
+        }
+        if (grinding) {
+          grindGain.gain.setTargetAtTime(0.065, now, 0.025);
+          grindNoiseGain.gain.setTargetAtTime(0.03 + sp * 0.03, now, 0.025);
+          grindOsc.frequency.setTargetAtTime(135 + sp * 155 + Math.sin(now * 44) * 20, now, 0.02);
+        } else {
+          grindGain.gain.setTargetAtTime(0, now, 0.03);
+          grindNoiseGain.gain.setTargetAtTime(0, now, 0.03);
+        }
+        if (wallRiding) {
+          wallGain.gain.setTargetAtTime(0.055 + sp * 0.04, now, 0.03);
+          wallFilter.frequency.setTargetAtTime(600 + sp * 700, now, 0.03);
+        } else {
+          wallGain.gain.setTargetAtTime(0, now, 0.03);
+        }
+      }
+
+      return {
+        unlock: ensure,
+        playOllie: playOllie,
+        playTrick: playTrick,
+        playGrindLock: playGrindLock,
+        playWallAttach: playWallAttach,
+        playLand: playLand,
+        playComboBank: playComboBank,
+        playBail: playBail,
+        playTick: function (urgent) { playNotes([urgent ? 880 : 660], 'sine', 0, 0.07, urgent ? 0.09 : 0.05); },
+        playLetter: function (good) { playNotes(good ? [440, 554.37, 659.25] : [260, 196], good ? 'triangle' : 'sawtooth', 0.075, 0.25, 0.11); },
+        playVictory: function (win) { playNotes(win ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [392, 349.23, 311.13, 261.63], win ? 'triangle' : 'sawtooth', 0.09, 0.4, 0.11); },
+        updateContinuous: updateContinuous,
+        silence: function () { updateContinuous(0, false, false, false, 'concrete'); },
+        isMuted: function () { return muted; },
+        toggleMute: function () {
+          muted = !muted;
+          store.set('zyro_skate_muted', muted ? '1' : '0');
+          if (!muted) ensure(); else updateContinuous(0, false, false, false, 'concrete');
+          return muted;
+        }
+      };
+    })();
+
+    /* =========================================================================
+       3. TEXTURAS PROCEDURAIS EM <CANVAS> (compatível com Three.js r128+)
+       ========================================================================= */
+    function makeCanvasTex(w, h, drawFn, repX, repY) {
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      drawFn(c.getContext('2d'), w, h);
+      var tex = new THREE.CanvasTexture(c);
+      if (repX && repY) {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repX, repY);
+      }
+      if ('encoding' in tex && THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function buildTextures() {
+      var concrete = makeCanvasTex(256, 256, function (ctx) {
+        ctx.fillStyle = '#d4cfc3'; ctx.fillRect(0, 0, 256, 256);
+        for (var i = 0; i < 2000; i++) {
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(90,85,75,0.06)' : 'rgba(255,255,250,0.08)';
+          ctx.fillRect((i * 73) % 256, (i * 137 + (i >> 2)) % 256, 2, 2);
+        }
+        ctx.strokeStyle = 'rgba(60,55,50,0.05)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(20, 64); ctx.quadraticCurveTo(130, 50, 236, 82); ctx.stroke();
+        ctx.strokeStyle = 'rgba(110,104,95,0.28)'; ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, 254, 254);
+        ctx.beginPath(); ctx.moveTo(0, 128); ctx.lineTo(256, 128); ctx.stroke();
+      }, 2, 2);
+
+      var grass = makeCanvasTex(256, 256, function (ctx) {
+        ctx.fillStyle = '#689349'; ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = 'rgba(255,255,220,0.045)';
+        ctx.fillRect(0, 0, 256, 64); ctx.fillRect(0, 128, 256, 64);
+        for (var i = 0; i < 2600; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(54,88,34,0.12)' : 'rgba(148,194,95,0.11)';
+          ctx.fillRect((i * 97 + (i % 7) * 13) % 256, (i * 53 + (i % 11) * 17) % 256, 2, 3);
+        }
+      }, 28, 28);
+
+      var water = makeCanvasTex(256, 256, function (ctx) {
+        var g = ctx.createLinearGradient(0, 0, 256, 256);
+        g.addColorStop(0, '#1e88e5'); g.addColorStop(0.5, '#0288d1'); g.addColorStop(1, '#1976d2');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = 'rgba(224,247,250,0.25)'; ctx.lineWidth = 2;
+        for (var y = 16; y < 256; y += 32) {
+          ctx.beginPath();
+          for (var x = 0; x <= 256; x += 16) {
+            var wy = y + Math.sin((x / 256) * Math.PI * 4 + y) * 4;
+            if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+          }
+          ctx.stroke();
+        }
+      }, 16, 2);
+
+      var asphalt = makeCanvasTex(256, 256, function (ctx) {
+        ctx.fillStyle = '#333840'; ctx.fillRect(0, 0, 256, 256);
+        for (var i = 0; i < 2200; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.1)';
+          ctx.fillRect((i * 61) % 256, (i * 113) % 256, 2, 2);
+        }
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(16, 122, 92, 12); ctx.fillRect(148, 122, 92, 12);
+        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        ctx.fillRect(0, 8, 256, 5); ctx.fillRect(0, 243, 256, 5);
+      }, 22, 1);
+
+      function makeWallTex(accent, label) {
+        return makeCanvasTex(512, 256, function (ctx) {
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, 512, 256);
+          ctx.save(); ctx.fillStyle = accent; ctx.globalAlpha = 0.23;
+          for (var x = -256; x < 640; x += 64) {
+            ctx.beginPath();
+            ctx.moveTo(x, 256); ctx.lineTo(x + 28, 256); ctx.lineTo(x + 128, 0); ctx.lineTo(x + 100, 0);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(0, 0, 512, 16);
+          ctx.fillStyle = accent; ctx.fillRect(0, 238, 512, 18);
+          ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.lineWidth = 6;
+          [58, 256, 454].forEach(function (cx) {
+            ctx.beginPath(); ctx.moveTo(cx - 24, 90); ctx.lineTo(cx + 8, 128); ctx.lineTo(cx - 24, 166); ctx.stroke();
+          });
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'italic 900 54px "Barlow Condensed", Impact, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(label, 256, 124);
+          ctx.fillStyle = '#fde047';
+          ctx.font = '800 17px Inter, sans-serif';
+          ctx.fillText('ZYRO · COMPLEXO ESPORTIVO', 256, 178);
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(24, 210); ctx.quadraticCurveTo(256, 62, 488, 210); ctx.stroke();
+        });
+      }
+
+      function makeDeckTex(isRival) {
+        return makeCanvasTex(128, 256, function (ctx) {
+          var g = ctx.createLinearGradient(0, 0, 128, 256);
+          if (isRival) {
+            g.addColorStop(0, '#991b1b'); g.addColorStop(0.5, '#ef4444'); g.addColorStop(1, '#f59e0b');
+          } else {
+            g.addColorStop(0, '#0284c7'); g.addColorStop(0.5, '#06b6d4'); g.addColorStop(1, '#fbbf24');
+          }
+          ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 256);
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.moveTo(78, 30); ctx.lineTo(36, 132); ctx.lineTo(66, 132);
+          ctx.lineTo(48, 226); ctx.lineTo(96, 114); ctx.lineTo(66, 114);
+          ctx.closePath(); ctx.fill();
+        });
+      }
+
+      var sky = makeCanvasTex(32, 256, function (ctx) {
+        var g = ctx.createLinearGradient(0, 0, 0, 256);
+        g.addColorStop(0.0, '#2b6cb0');
+        g.addColorStop(0.38, '#63b3ed');
+        g.addColorStop(0.62, '#cfe8f8');
+        g.addColorStop(0.75, '#f6e7d8');
+        g.addColorStop(1.0, '#dce3e8');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 32, 256);
+      });
+
+      return {
+        concrete: concrete, grass: grass, water: water, asphalt: asphalt, sky: sky,
+        wallMain: makeWallTex('#06b6d4', 'WALL RIDE'),
+        wallGold: makeWallTex('#f59e0b', 'LABRIOLAG'),
+        wallLime: makeWallTex('#10b981', 'ZYRO PARK'),
+        deckPlayer: makeDeckTex(false),
+        deckRival: makeDeckTex(true)
+      };
+    }
+
+    /* =========================================================================
+       4. SISTEMA DE PARTÍCULAS EM POOL (140 slots pré-alocados · 60fps liso)
+       ========================================================================= */
+    function createParticleSystem(scene) {
+      var geo = new THREE.BoxGeometry(0.11, 0.11, 0.11);
+      var mats = {
+        grind:    new THREE.MeshBasicMaterial({ color: 0xfde047 }),
+        grindHot: new THREE.MeshBasicMaterial({ color: 0xf97316 }),
+        land:     new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
+        clean:    new THREE.MeshBasicMaterial({ color: 0xfacc15 }),
+        wall:     new THREE.MeshBasicMaterial({ color: 0x22d3ee }),
+        bail:     new THREE.MeshBasicMaterial({ color: 0xef4444 }),
+        dust:     new THREE.MeshBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.72 })
+      };
+      var confetti = [0x38bdf8, 0xfacc15, 0x4ade80, 0xf43f5e, 0xffffff].map(function (c) {
+        return new THREE.MeshBasicMaterial({ color: c });
+      });
+
+      var slots = [], cursor = 0, SIZE = 140;
+      for (var i = 0; i < SIZE; i++) {
+        var m = new THREE.Mesh(geo, mats.grind);
+        m.visible = false;
+        scene.add(m);
+        slots.push({ active: false, mesh: m, vx: 0, vy: 0, vz: 0, rot: 0, grav: 18, life: 0, max: 0.4, sc: 1 });
+      }
+
+      function spawn(x, y, z, count, kind, dir) {
+        for (var i = 0; i < count; i++) {
+          var s = slots[cursor]; cursor = (cursor + 1) % SIZE;
+          s.active = true; s.mesh.visible = true;
+          s.mesh.position.set(x + (Math.random() - 0.5) * 0.18, y + 0.08 + Math.random() * 0.1, z + (Math.random() - 0.5) * 0.18);
+          if (kind === 'grind') {
+            s.mesh.material = Math.random() < 0.65 ? mats.grind : mats.grindHot;
+            s.vx = (Math.random() - 0.5) * 6.4 + (dir ? -dir.x * 2.2 : 0);
+            s.vy = 1.6 + Math.random() * 4.4;
+            s.vz = (Math.random() - 0.5) * 6.4 + (dir ? -dir.z * 2.2 : 0);
+            s.grav = 20; s.max = 0.22 + Math.random() * 0.22; s.sc = 0.72 + Math.random() * 0.52;
+          } else if (kind === 'wall') {
+            s.mesh.material = Math.random() < 0.7 ? mats.wall : mats.dust;
+            s.vx = (Math.random() - 0.5) * 3.4 + (dir ? dir.x * 2.4 : 0);
+            s.vy = 0.6 + Math.random() * 2.8;
+            s.vz = (Math.random() - 0.5) * 3.4 + (dir ? dir.z * 2.4 : 0);
+            s.grav = 10; s.max = 0.24 + Math.random() * 0.2; s.sc = 0.85 + Math.random() * 0.55;
+          } else if (kind === 'clean') {
+            s.mesh.material = Math.random() < 0.65 ? mats.clean : mats.land;
+            var a = (i / Math.max(1, count)) * Math.PI * 2 + Math.random() * 0.3;
+            var sp = 3.2 + Math.random() * 3.8;
+            s.vx = Math.cos(a) * sp; s.vy = 2 + Math.random() * 3.6; s.vz = Math.sin(a) * sp;
+            s.grav = 14; s.max = 0.35 + Math.random() * 0.25; s.sc = 1 + Math.random() * 0.5;
+          } else if (kind === 'bail') {
+            s.mesh.material = Math.random() < 0.7 ? mats.bail : mats.grindHot;
+            s.vx = (Math.random() - 0.5) * 8.5; s.vy = 2.2 + Math.random() * 5; s.vz = (Math.random() - 0.5) * 8.5;
+            s.grav = 21; s.max = 0.32 + Math.random() * 0.26; s.sc = 1 + Math.random() * 0.55;
+          } else if (kind === 'confetti') {
+            s.mesh.material = confetti[i % confetti.length];
+            s.vx = (Math.random() - 0.5) * 11; s.vy = 5.5 + Math.random() * 7.5; s.vz = (Math.random() - 0.5) * 11;
+            s.grav = 9.5; s.max = 0.9 + Math.random() * 0.7; s.sc = 1.3 + Math.random() * 0.6;
+          } else if (kind === 'dust') {
+            s.mesh.material = mats.dust;
+            s.vx = (Math.random() - 0.5) * 2.8; s.vy = 0.5 + Math.random() * 1.4; s.vz = (Math.random() - 0.5) * 2.8;
+            s.grav = 5; s.max = 0.28 + Math.random() * 0.2; s.sc = 1.1 + Math.random() * 0.65;
+          } else {
+            s.mesh.material = Math.random() < 0.7 ? mats.land : mats.dust;
+            var a2 = Math.random() * Math.PI * 2, sp2 = 2 + Math.random() * 3;
+            s.vx = Math.cos(a2) * sp2; s.vy = 1.1 + Math.random() * 2.4; s.vz = Math.sin(a2) * sp2;
+            s.grav = 16; s.max = 0.24 + Math.random() * 0.2; s.sc = 0.75 + Math.random() * 0.45;
+          }
+          s.life = s.max;
+          s.rot = (Math.random() - 0.5) * 14;
+          s.mesh.scale.setScalar(s.sc);
+        }
+      }
+
+      function update(dt) {
+        for (var i = 0; i < SIZE; i++) {
+          var s = slots[i];
+          if (!s.active) continue;
+          s.life -= dt;
+          if (s.life <= 0) { s.active = false; s.mesh.visible = false; continue; }
+          s.vy -= s.grav * dt;
+          s.mesh.position.x += s.vx * dt;
+          s.mesh.position.y += s.vy * dt;
+          s.mesh.position.z += s.vz * dt;
+          s.mesh.rotation.x += s.rot * dt;
+          s.mesh.rotation.y += s.rot * 0.7 * dt;
+          s.mesh.scale.setScalar(Math.max(0.05, s.sc * (s.life / s.max)));
+        }
+      }
+
+      return { spawn: spawn, update: update };
+    }
+
+    /* =========================================================================
+       5. CONSTRUTOR DO COMPLEXO ESPORTIVO 3D
+       ========================================================================= */
+    function buildParkWorld(scene, tex) {
+      // Cúpula de céu ensolarado
+      scene.add(new THREE.Mesh(
+        new THREE.SphereGeometry(280, 24, 16),
+        new THREE.MeshBasicMaterial({ map: tex.sky, side: THREE.BackSide, fog: false, depthWrite: false })
+      ));
+
+      // Nuvens estilizadas flutuantes
+      var clouds = [];
+      var cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78, fog: false });
+      [[-65,38,-68,1.3],[-10,44,-85,1.6],[52,40,-72,1.25],[95,46,-55,1.5],[-85,42,-30,1.1],[22,48,-110,1.8]].forEach(function (cp) {
+        var cg = new THREE.Group();
+        [[0,0,0,7.5,2.2,3.6],[-4.2,-0.4,0.4,4.8,1.6,2.8],[4.5,-0.3,-0.2,5.2,1.7,3.0],[1.2,1.1,0.1,4.2,1.4,2.4]].forEach(function (p) {
+          var puff = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), cloudMat);
+          puff.position.set(p[0], p[1], p[2]); puff.scale.set(p[3], p[4], p[5]); cg.add(puff);
+        });
+        cg.position.set(cp[0], cp[1], cp[2]); cg.scale.setScalar(cp[3]);
+        scene.add(cg); clouds.push(cg);
+      });
+
+      // Materiais
+      var grassMat       = new THREE.MeshStandardMaterial({ map: tex.grass, roughness: 0.92 });
+      var bankMat        = new THREE.MeshStandardMaterial({ color: 0x4f6d38, roughness: 0.96 });
+      var riverMat       = new THREE.MeshStandardMaterial({ map: tex.water, roughness: 0.18, metalness: 0.22 });
+      var concreteMat    = new THREE.MeshStandardMaterial({ map: tex.concrete, roughness: 0.78 });
+      var sideWallMat    = new THREE.MeshStandardMaterial({ color: 0xb0a99c, roughness: 0.86 });
+      var pathMat        = new THREE.MeshStandardMaterial({ color: 0xb2b6ba, roughness: 0.82 });
+      var roadMat        = new THREE.MeshStandardMaterial({ map: tex.asphalt, roughness: 0.9 });
+      var metalMat       = new THREE.MeshStandardMaterial({ color: 0x263238, metalness: 0.65, roughness: 0.32 });
+      var railDefaultMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
+      var railHiMat      = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 0.65, metalness: 0.6, roughness: 0.2 });
+      var copingMat      = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.82, roughness: 0.22 });
+      var fenceMat       = new THREE.MeshStandardMaterial({ color: 0x455a64, metalness: 0.6, roughness: 0.35 });
+      var riverFenceMat  = new THREE.MeshStandardMaterial({ color: 0x37474f, metalness: 0.55, roughness: 0.4 });
+      var courtWallMat   = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, metalness: 0.25, roughness: 0.25, transparent: true, opacity: 0.36 });
+      var stopGuardMat   = new THREE.MeshStandardMaterial({ color: 0xe53935, metalness: 0.3, roughness: 0.42 });
+      var benchMat       = new THREE.MeshStandardMaterial({ color: 0xf4c430, roughness: 0.48 });
+      var bushMat        = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.78 });
+      var treeMat        = new THREE.MeshStandardMaterial({ color: 0x43a047, roughness: 0.8 });
+      var treeAltMat     = new THREE.MeshStandardMaterial({ color: 0x558b2f, roughness: 0.82 });
+      var courtFloorMat  = new THREE.MeshStandardMaterial({ color: 0x1e4f7a, roughness: 0.52 });
+      var courtBorderMat = new THREE.MeshStandardMaterial({ color: 0xc8552d, roughness: 0.58 });
+      var lineMat        = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+      var gymMat         = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.3 });
+      var glassWinMat    = new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.15, metalness: 0.55 });
+
+      var grass = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), grassMat);
+      grass.rotation.x = -Math.PI / 2; grass.receiveShadow = true; scene.add(grass);
+
+      var RAMP_WIDTH = 5.0, THICK = 0.22, Z1 = 0, Z2 = RAMP_WIDTH;
+      var colliders = [], rails = [], rampSurfaces = [], wallRides = [], endStops = [];
+      var nextRailId = 1, nextWallId = 1;
+
+      function makeBox(w, h, d, mat, x, y, z, rx) {
+        var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, y, z);
+        if (rx) m.rotation.x = rx;
+        m.castShadow = true; m.receiveShadow = true;
+        scene.add(m);
+        return m;
+      }
+
+      /* ---- Rua & 8 prédios do bairro ---- */
+      var roadWidth = 8.0, roadZ = -14.5;
+      var road = new THREE.Mesh(new THREE.PlaneGeometry(240, roadWidth), roadMat);
+      road.rotation.x = -Math.PI / 2; road.position.set(0, 0.012, roadZ); road.receiveShadow = true; scene.add(road);
+
+      var farSidewalk = new THREE.Mesh(new THREE.PlaneGeometry(240, 2.8), pathMat);
+      farSidewalk.rotation.x = -Math.PI / 2; farSidewalk.position.set(0, 0.018, roadZ - roadWidth / 2 - 1.4);
+      farSidewalk.receiveShadow = true; scene.add(farSidewalk);
+
+      var blockBaseX = -26, blockZ = roadZ - roadWidth / 2 - 5.2, curX = blockBaseX;
+      var wallHealth = new THREE.MeshStandardMaterial({ color: 0xeef7fb, roughness: 0.78 });
+      var accHealth  = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5 });
+      var houseWall  = new THREE.MeshStandardMaterial({ color: 0xf3d5b5, roughness: 0.85 });
+      var roofTerra  = new THREE.MeshStandardMaterial({ color: 0xb84a27, roughness: 0.85 });
+      var garageMat  = new THREE.MeshStandardMaterial({ color: 0x78909c, metalness: 0.45, roughness: 0.45 });
+      var shopWall   = new THREE.MeshStandardMaterial({ color: 0xd7ccc8, roughness: 0.85 });
+      var bakeryWall = new THREE.MeshStandardMaterial({ color: 0xffe082, roughness: 0.8 });
+      var petWall    = new THREE.MeshStandardMaterial({ color: 0x81c784, roughness: 0.8 });
+      var gymTopWall = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+      var tireWall   = new THREE.MeshStandardMaterial({ color: 0x37474f, roughness: 0.85 });
+      var rubberMat  = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.92 });
+
+      // 1. Posto de Saúde
+      var w1 = 6.2;
+      makeBox(w1, 4.4, 5.2, wallHealth, curX + w1 / 2, 2.2, blockZ);
+      makeBox(w1 + 0.3, 0.45, 5.5, accHealth, curX + w1 / 2, 4.55, blockZ);
+      makeBox(0.36, 1.3, 0.16, accHealth, curX + w1 / 2, 3.05, blockZ + 2.64);
+      makeBox(1.3, 0.36, 0.16, accHealth, curX + w1 / 2, 3.05, blockZ + 2.64);
+      makeBox(1.2, 2.1, 0.12, glassWinMat, curX + w1 / 2, 1.05, blockZ + 2.62);
+      makeBox(1.1, 1.1, 0.1, glassWinMat, curX + 1.2, 2.5, blockZ + 2.62);
+      makeBox(1.1, 1.1, 0.1, glassWinMat, curX + w1 - 1.2, 2.5, blockZ + 2.62);
+      curX += w1 + 0.6;
+      // 2. Casa Terracota
+      var w2 = 5.6;
+      makeBox(w2, 4.0, 4.8, houseWall, curX + w2 / 2, 2.0, blockZ);
+      makeBox(w2 + 0.45, 0.45, 5.3, roofTerra, curX + w2 / 2, 4.18, blockZ, 0.06);
+      makeBox(1.3, 1.1, 0.1, glassWinMat, curX + 1.5, 2.35, blockZ + 2.42);
+      makeBox(1.3, 1.1, 0.1, glassWinMat, curX + w2 - 1.5, 2.35, blockZ + 2.42);
+      curX += w2 + 0.6;
+      // 3. Oficina
+      var w3 = 5.2;
+      makeBox(w3, 4.2, 5.0, shopWall, curX + w3 / 2, 2.1, blockZ);
+      makeBox(w3 - 0.8, 2.5, 0.16, garageMat, curX + w3 / 2, 1.25, blockZ + 2.54);
+      makeBox(w3 - 1.0, 0.55, 0.16, accHealth, curX + w3 / 2, 3.4, blockZ + 2.55);
+      curX += w3 + 0.6;
+      // 4. Mercado
+      var w4 = 5.8;
+      makeBox(w4, 4.3, 5.2, shopWall, curX + w4 / 2, 2.15, blockZ);
+      makeBox(w4 - 0.7, 2.5, 0.16, garageMat, curX + w4 / 2, 1.25, blockZ + 2.64);
+      makeBox(w4 - 1.1, 0.55, 0.18, new THREE.MeshStandardMaterial({ color: 0xd32f2f }), curX + w4 / 2, 3.55, blockZ + 2.66);
+      curX += w4 + 0.6;
+      // 5. Padaria
+      var w5 = 5.6;
+      makeBox(w5, 4.3, 5.0, bakeryWall, curX + w5 / 2, 2.15, blockZ);
+      makeBox(w5 + 0.25, 0.48, 1.3, roofTerra, curX + w5 / 2, 3.25, blockZ + 2.85, 0.24);
+      makeBox(3.4, 1.8, 0.12, glassWinMat, curX + w5 / 2, 1.25, blockZ + 2.52);
+      curX += w5 + 0.6;
+      // 6. Pet Shop + Academia de Boxe
+      var w6 = 6.4;
+      makeBox(w6, 3.6, 5.2, petWall, curX + w6 / 2, 1.8, blockZ);
+      makeBox(w6 - 1.0, 2.2, 0.16, garageMat, curX + w6 / 2, 1.1, blockZ + 2.64);
+      makeBox(w6 + 0.12, 3.3, 5.3, gymTopWall, curX + w6 / 2, 5.25, blockZ);
+      makeBox(w6 - 0.8, 0.52, 0.18, new THREE.MeshStandardMaterial({ color: 0xf59e0b }), curX + w6 / 2, 6.25, blockZ + 2.68);
+      makeBox(3.8, 1.3, 0.12, glassWinMat, curX + w6 / 2 - 0.5, 5.0, blockZ + 2.66);
+      makeBox(0.38, 1.15, 0.38, new THREE.MeshStandardMaterial({ color: 0xb71c1c }), curX + w6 - 0.65, 4.65, blockZ + 2.86);
+      curX += w6 + 0.6;
+      // 7. Borracharia com pneus
+      var w7 = 5.4;
+      makeBox(w7, 4.2, 5.0, tireWall, curX + w7 / 2, 2.1, blockZ);
+      makeBox(w7 - 0.8, 2.3, 0.16, garageMat, curX + w7 / 2, 1.15, blockZ + 2.54);
+      [0, 0.24, 0.48].forEach(function (py, idx) {
+        var tire = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.12, 8, 16), rubberMat);
+        tire.rotation.x = Math.PI / 2;
+        tire.position.set(curX + w7 - 0.65, 0.14 + py, blockZ + 2.9 + idx * 0.05);
+        tire.castShadow = true; scene.add(tire);
+      });
+      curX += w7 + 0.6;
+      // 8. Casa final
+      var w8 = 5.6;
+      makeBox(w8, 4.0, 4.8, houseWall, curX + w8 / 2, 2.0, blockZ);
+      makeBox(w8 + 0.45, 0.45, 5.3, roofTerra, curX + w8 / 2, 4.18, blockZ, 0.06);
+      makeBox(1.4, 1.1, 0.1, glassWinMat, curX + w8 / 2, 2.35, blockZ + 2.42);
+      colliders.push({ minX: blockBaseX - 0.5, maxX: curX + w8 + 0.5, minZ: blockZ - 2.8, maxZ: blockZ + 2.9, maxY: 7.2 });
+
+      /* ---- Rios e guardas ---- */
+      var backGuardZ = blockZ - 4.2, frontGuardZ = 13.4;
+      makeBox(240, 1.1, 3.4, bankMat, 0, 0.12, backGuardZ - 1.0, 0.24);
+      var backRiver = new THREE.Mesh(new THREE.PlaneGeometry(240, 12), riverMat);
+      backRiver.rotation.x = -Math.PI / 2; backRiver.position.set(0, -0.24, backGuardZ - 7); scene.add(backRiver);
+
+      makeBox(240, 1.2, 3.8, bankMat, 0, 0.08, frontGuardZ + 1.2, -0.26);
+      var frontRiver = new THREE.Mesh(new THREE.PlaneGeometry(240, 15), riverMat);
+      frontRiver.rotation.x = -Math.PI / 2; frontRiver.position.set(0, -0.26, frontGuardZ + 8.6); scene.add(frontRiver);
+
+      function buildRiverFence(x0, x1, zLine) {
+        var h = 1.05, span = x1 - x0, g = new THREE.Group();
+        var tr = new THREE.Mesh(new THREE.BoxGeometry(span, 0.07, 0.07), riverFenceMat);
+        tr.position.set((x0 + x1) / 2, h, zLine); tr.castShadow = true; g.add(tr);
+        var mr = new THREE.Mesh(new THREE.BoxGeometry(span, 0.055, 0.055), riverFenceMat);
+        mr.position.set((x0 + x1) / 2, h * 0.52, zLine); g.add(mr);
+        var n = Math.floor(span / 2.8) + 1;
+        for (var i = 0; i < n; i++) {
+          var p = new THREE.Mesh(new THREE.BoxGeometry(0.08, h, 0.08), riverFenceMat);
+          p.position.set(x0 + span * (i / (n - 1)), h / 2, zLine); p.castShadow = true; g.add(p);
+        }
+        scene.add(g);
+      }
+      buildRiverFence(-48, 95, backGuardZ);
+      buildRiverFence(-48, 95, frontGuardZ);
+
+      /* ---- Calçadas ---- */
+      var mainPathZ = -8.2, connPathZ = 10.2;
+      function addPath(w, d, x, y, z) {
+        var m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), pathMat);
+        m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m);
+      }
+      addPath(210, 2.8, 0, 0.015, mainPathZ);
+      addPath(62.5, 3.2, -3.75, 0.02, connPathZ);
+      addPath(6.5, 3.2, 30.5, 0.021, connPathZ);
+      addPath(52, 3.4, 5.5, 0.02, -4.1);
+
+      var parkX = -26, plazaCenterZ = RAMP_WIDTH / 2;
+      var fPts = [[25.5, 12.1], [-18.0, 12.1]];
+      for (var ai = 0; ai <= 14; ai++) {
+        var ang = (ai / 14) * Math.PI * 1.35 + Math.PI * 0.15;
+        fPts.push([parkX + Math.cos(ang) * 9, plazaCenterZ + Math.sin(ang) * 9]);
+      }
+      (function () {
+        var h = 0.78, g = new THREE.Group();
+        for (var i = 0; i < fPts.length - 1; i++) {
+          var p1 = fPts[i], p2 = fPts[i + 1], dx = p2[0] - p1[0], dz = p2[1] - p1[1], span = Math.hypot(dx, dz);
+          if (span < 0.05) continue;
+          var mx = (p1[0] + p2[0]) / 2, mz = (p1[1] + p2[1]) / 2, yaw = Math.atan2(dx, dz) - Math.PI / 2;
+          var tR = new THREE.Mesh(new THREE.BoxGeometry(span, 0.055, 0.055), fenceMat);
+          tR.position.set(mx, h, mz); tR.rotation.y = yaw; g.add(tR);
+          var mR = new THREE.Mesh(new THREE.BoxGeometry(span, 0.045, 0.045), fenceMat);
+          mR.position.set(mx, h * 0.5, mz); mR.rotation.y = yaw; g.add(mR);
+          var pc = Math.max(2, Math.floor(span / 2.2) + 1);
+          for (var k = 0; k < pc; k++) {
+            var u = k / (pc - 1), po = new THREE.Mesh(new THREE.BoxGeometry(0.065, h, 0.065), fenceMat);
+            po.position.set(p1[0] + dx * u, h / 2, p1[1] + dz * u); g.add(po);
+          }
+        }
+        scene.add(g);
+      })();
+
+      function addBench(x, z, ry) {
+        var g = new THREE.Group();
+        var s = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.1, 0.5), benchMat); s.position.y = 0.5; s.castShadow = true; g.add(s);
+        var b = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.45, 0.08), benchMat); b.position.set(0, 0.75, -0.2); b.castShadow = true; g.add(b);
+        [-0.75, 0.75].forEach(function (px) {
+          var l = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, 0.4), metalMat); l.position.set(px, 0.25, 0); g.add(l);
+        });
+        g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+      }
+      [-24, -14, -4, 6, 16, 26].forEach(function (bx) { addBench(bx, mainPathZ - 1.6, Math.PI); });
+
+      /* ---- Pista Principal (Lado 1 & Lado 2) ---- */
+      function addEndStop(x, yFloor, zCenter, pushSignX) {
+        var h = 0.85, g = new THREE.Group();
+        [-1.6, 0, 1.6].forEach(function (zo) {
+          var p = new THREE.Mesh(new THREE.BoxGeometry(0.11, h, 0.11), stopGuardMat);
+          p.position.set(0, h / 2, zo); p.castShadow = true; g.add(p);
+        });
+        var tb = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.11, RAMP_WIDTH - 0.1), stopGuardMat); tb.position.set(0, h, 0); g.add(tb);
+        var mb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, RAMP_WIDTH - 0.1), stopGuardMat); mb.position.set(0, h * 0.5, 0); g.add(mb);
+        g.position.set(x, yFloor, zCenter); scene.add(g);
+        endStops.push({ x: x, yFloor: yFloor, zMin: zCenter - RAMP_WIDTH * 0.5 - 0.15, zMax: zCenter + RAMP_WIDTH * 0.5 + 0.15, height: h + 0.6, pushSignX: pushSignX });
+      }
+
+      function addCoping(x, y, zCenter) {
+        var pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, RAMP_WIDTH, 10), copingMat);
+        pipe.rotation.x = Math.PI / 2; pipe.position.set(x, y + THICK * 0.45, zCenter); scene.add(pipe);
+      }
+
+      function addSideCols(pts, zFace) {
+        for (var i = 0; i < pts.length - 1; i++) {
+          var p1 = pts[i], p2 = pts[i + 1];
+          var sx = Math.max(0.08, Math.abs(p2[0] - p1[0]) + 0.05);
+          var ht = Math.max(0.14, Math.max(p1[1], p2[1]) + THICK * 0.45);
+          var c = new THREE.Mesh(new THREE.BoxGeometry(sx, ht, 0.16), sideWallMat);
+          c.position.set((p1[0] + p2[0]) * 0.5, ht * 0.5, zFace);
+          c.castShadow = true; c.receiveShadow = true; scene.add(c);
+        }
+      }
+
+      function segment(x1, y1, z1, x2, y2, z2, width, withWall) {
+        width = width || RAMP_WIDTH;
+        var dx = x2 - x1, dy = y2 - y1, dz = z2 - z1, len = Math.hypot(dx, dy, dz);
+        if (len < 0.0001) return;
+        var m = new THREE.Mesh(new THREE.BoxGeometry(len, THICK, width), concreteMat);
+        m.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
+        m.rotation.z = Math.atan2(dy, dx);
+        m.castShadow = true; m.receiveShadow = true; scene.add(m);
+        if (withWall) {
+          addSideCols([[x1, y1], [x2, y2]], z1 + (z1 === Z1 ? -(width * 0.5 + 0.07) : width * 0.5 + 0.07));
+        }
+        rampSurfaces.push({ zCenter: z1, halfW: width * 0.5, xMin: Math.min(x1, x2) - 0.1, xMax: Math.max(x1, x2) + 0.1, x1: x1, y1: y1, x2: x2, y2: y2 });
+      }
+
+      function curveUp(x0, y0, r, deg, z, dirX, segs) {
+        segs = segs || 12;
+        var pts = [], tot = (deg * Math.PI) / 180;
+        for (var i = 0; i <= segs; i++) {
+          var t = (i / segs) * tot;
+          pts.push([x0 + dirX * r * Math.sin(t), y0 + r * (1 - Math.cos(t))]);
+        }
+        for (var j = 0; j < segs; j++) segment(pts[j][0], pts[j][1], z, pts[j + 1][0], pts[j + 1][1], z);
+        addSideCols(pts, z + (z === Z1 ? -(RAMP_WIDTH * 0.5 + 0.07) : RAMP_WIDTH * 0.5 + 0.07));
+        return pts;
+      }
+
+      function addGrindRail(x1, y1, z1, x2, y2, z2, postH, label) {
+        var dx = x2 - x1, dy = y2 - y1, dz = z2 - z1, len = Math.hypot(dx, dy, dz);
+        var nPosts = Math.max(2, Math.floor(len / 3.4) + 1);
+        for (var i = 0; i < nPosts; i++) {
+          var t = i === 0 ? 0.04 : (i === nPosts - 1 ? 0.96 : i / (nPosts - 1));
+          var px = x1 + dx * t, py = y1 + dy * t, pz = z1 + dz * t;
+          var p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, postH, 8), metalMat);
+          p.position.set(px, py + postH / 2, pz); p.castShadow = true; scene.add(p);
+          var foot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.24), metalMat);
+          foot.position.set(px, py + 0.02, pz); scene.add(foot);
+        }
+        var bar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, len, 12), railDefaultMat);
+        bar.position.set((x1 + x2) / 2, (y1 + y2) / 2 + postH, (z1 + z2) / 2);
+        bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz).normalize());
+        bar.castShadow = true; scene.add(bar);
+        rails.push({ id: nextRailId++, x1: x1, y1: y1 + postH, z1: z1, x2: x2, y2: y2 + postH, z2: z2, mesh: bar, label: label || 'RAIL' });
+      }
+
+      var miniR = 3.2, flatBot = 4.5, topFlat = 3.2, runBox = 2.0, hipH = 1.3, X_BACK = -16;
+      var xMini1 = 21, xMini2 = xMini1 - flatBot;
+
+      // Lado 1 (Z1 = 0)
+      var p1R = curveUp(xMini1, 0, miniR, 90, Z1, 1, 12), t1R = p1R[p1R.length - 1];
+      segment(xMini1, 0, Z1, xMini2, 0, Z1, RAMP_WIDTH, true);
+      var p1L = curveUp(xMini2, 0, miniR, 90, Z1, -1, 12), t1L = p1L[p1L.length - 1];
+      addCoping(t1R[0], t1R[1], Z1); addCoping(t1L[0], t1L[1], Z1);
+      var xDeckR = t1R[0] + 2.2;
+      segment(t1R[0], t1R[1], Z1, xDeckR, t1R[1], Z1, RAMP_WIDTH, true);
+      addEndStop(xDeckR, t1R[1] + THICK / 2, Z1, -1);
+
+      var xPlat1End = t1L[0] - 3.0, xDown1End = xPlat1End - t1L[1];
+      segment(t1L[0], t1L[1], Z1, xPlat1End, t1L[1], Z1, RAMP_WIDTH, true);
+      segment(xPlat1End, t1L[1], Z1, xDown1End, 0, Z1, RAMP_WIDTH, true);
+
+      var xBoxSt = xDown1End - 3.5, xBoxT1 = xBoxSt - runBox, xBoxT2 = xBoxT1 - topFlat, xBoxEnd = xBoxT2 - runBox;
+      segment(xDown1End, 0, Z1, xBoxSt, 0, Z1, RAMP_WIDTH, true);
+      segment(xBoxSt, 0, Z1, xBoxT1, hipH, Z1, RAMP_WIDTH, true);
+      segment(xBoxT1, hipH, Z1, xBoxT2, hipH, Z1, RAMP_WIDTH, true);
+      segment(xBoxT2, hipH, Z1, xBoxEnd, 0, Z1, RAMP_WIDTH, true);
+      addGrindRail(xBoxT2 - 0.1, hipH + THICK / 2, Z1, xBoxT1 + 0.1, hipH + THICK / 2, Z1, 0.42, 'CAIXOTE 1');
+      addGrindRail(xPlat1End - 0.25, t1L[1] + THICK / 2, Z1 - 1.55, xDown1End + 0.25, THICK / 2, Z1 - 1.55, 0.46, 'DOWN RAIL');
+
+      var xQBase = xBoxEnd - 4.0, r90 = 4.0, qPts = [];
+      segment(xBoxEnd, 0, Z1, xQBase, 0, Z1, RAMP_WIDTH, true);
+      for (var i = 0; i <= 12; i++) {
+        var qt = (i / 12) * (Math.PI / 2);
+        qPts.push([xQBase - r90 * Math.sin(qt), r90 * (1 - Math.cos(qt))]);
+      }
+      for (var iq = 0; iq < 12; iq++) segment(qPts[iq][0], qPts[iq][1], Z1, qPts[iq + 1][0], qPts[iq + 1][1], Z1);
+      addCoping(xQBase - r90, r90, Z1);
+      addSideCols(qPts, Z1 - (RAMP_WIDTH * 0.5 + 0.07));
+      segment(xQBase - r90, r90, Z1, X_BACK, r90, Z1, RAMP_WIDTH, true);
+      addEndStop(X_BACK, r90 + THICK / 2, Z1, 1);
+
+      // Lado 2 (Z2 = 5)
+      var p2R = curveUp(xMini1, 0, miniR, 90, Z2, 1, 12), t2R = p2R[p2R.length - 1];
+      segment(xMini1, 0, Z2, xMini2, 0, Z2, RAMP_WIDTH, true);
+      var p2L = curveUp(xMini2, 0, miniR, 90, Z2, -1, 12), t2L = p2L[p2L.length - 1];
+      addCoping(t2R[0], t2R[1], Z2); addCoping(t2L[0], t2L[1], Z2);
+      segment(t2R[0], t2R[1], Z2, t2R[0] + 2.2, t2R[1], Z2, RAMP_WIDTH, true);
+      addEndStop(t2R[0] + 2.2, t2R[1] + THICK / 2, Z2, -1);
+
+      var xPlat2End = t2L[0] - 1.8, dPts = [];
+      segment(t2L[0], t2L[1], Z2, xPlat2End, t2L[1], Z2, RAMP_WIDTH, true);
+      for (var j = 0; j <= 12; j++) {
+        var du = (j / 12) * (Math.PI / 2);
+        dPts.push([xPlat2End - miniR * (1 - Math.cos(du)), t2L[1] - miniR * Math.sin(du)]);
+      }
+      for (var jd = 0; jd < 12; jd++) segment(dPts[jd][0], dPts[jd][1], Z2, dPts[jd + 1][0], dPts[jd + 1][1], Z2);
+      addSideCols(dPts, Z2 + (RAMP_WIDTH * 0.5 + 0.07));
+      segment(xPlat2End - miniR, 0, Z2, xBoxSt, 0, Z2, RAMP_WIDTH, true);
+      segment(xBoxSt, 0, Z2, xBoxT1, hipH, Z2, RAMP_WIDTH, true);
+      segment(xBoxT1, hipH, Z2, xBoxT2, hipH, Z2, RAMP_WIDTH, true);
+      segment(xBoxT2, hipH, Z2, xBoxEnd, 0, Z2, RAMP_WIDTH, true);
+      addGrindRail(xBoxT2 - 0.1, hipH + THICK / 2, Z2, xBoxT1 + 0.1, hipH + THICK / 2, Z2, 0.42, 'CAIXOTE 2');
+
+      var xR45Top = X_BACK + 3.2, xR45St = xR45Top + miniR;
+      segment(xBoxEnd, 0, Z2, xR45St, 0, Z2, RAMP_WIDTH, true);
+      segment(xR45St, 0, Z2, xR45Top, miniR, Z2, RAMP_WIDTH, true);
+      segment(xR45Top, miniR, Z2, X_BACK, miniR, Z2, RAMP_WIDTH, true);
+      addCoping(xR45Top, miniR, Z2);
+      addEndStop(X_BACK, miniR + THICK / 2, Z2, 1);
+
+      /* ---- Corrimãos Street extras (Grind Manual!) ---- */
+      addGrindRail(-7.5,  0.02,  9.6,  8.5, 0.02,  9.6, 0.52, 'MEGA RAIL');
+      addGrindRail(-15.5, 0.02,  9.6, -10.0,0.02,  9.6, 0.48, 'PLAZA BAR');
+      addGrindRail(-12.5, 0.02, -3.7, -3.0, 0.02, -3.7, 0.48, 'STREET BAR');
+      addGrindRail(11.5,  0.02, -3.7, 21.0, 0.02, -3.7, 0.48, 'EAST BAR');
+      addGrindRail(xDown1End - 0.2, THICK / 2, 2.5, xBoxSt + 0.2, THICK / 2, 2.5, 0.44, 'CENTER BAR');
+
+      /* ---- 3 Murais de WALL RIDE no lado -Z (nunca bloqueiam a câmera!) ---- */
+      function addWallPanel(x0, x1, zFront, h, mapTex, label) {
+        var len = x1 - x0, thick = 0.34, cx = (x0 + x1) / 2;
+        var bM = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 });
+        var fM = new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.55 });
+        var tM = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 });
+        var p = new THREE.Mesh(new THREE.BoxGeometry(len, h, thick), [bM, bM, tM, bM, fM, bM]);
+        p.position.set(cx, h / 2, zFront - thick / 2); p.castShadow = true; p.receiveShadow = true; scene.add(p);
+        var bc = Math.max(2, Math.floor(len / 4) + 1);
+        for (var i = 0; i < bc; i++) {
+          var bx = x0 + 0.7 + ((len - 1.4) * i) / (bc - 1);
+          var st = new THREE.Mesh(new THREE.BoxGeometry(0.14, h * 0.9, 0.14), metalMat);
+          st.position.set(bx, h * 0.42, zFront - thick - 0.55); st.rotation.x = 0.42; st.castShadow = true; scene.add(st);
+        }
+        var lip = new THREE.Mesh(new THREE.BoxGeometry(len, 0.12, 0.42), concreteMat);
+        lip.position.set(cx, 0.05, zFront + 0.18); lip.rotation.x = 0.25; scene.add(lip);
+        wallRides.push({ id: nextWallId++, x1: x0, z1: zFront, x2: x1, z2: zFront, yMin: 0.32, yMax: h + 0.35, nx: 0, nz: 1, twoSided: false, label: label });
+        colliders.push({ minX: x0 - 0.1, maxX: x1 + 0.1, minZ: zFront - thick - 0.2, maxZ: zFront + 0.05, maxY: h + 0.2 });
+      }
+      addWallPanel(-16.5, -9.0, -5.75, 3.0, tex.wallLime, 'ZYRO WALL');
+      addWallPanel(-6.0,   9.5, -5.75, 3.3, tex.wallMain, 'MAIN WALL');
+      addWallPanel(13.0,  26.0, -5.75, 3.2, tex.wallGold, 'LABRIOLAG WALL');
+
+      /* ---- Quadra de Basquete (vidros também são Wall Ride!) ---- */
+      var courtL = 12, courtW = 10, courtX = 28.5, courtCX = courtX + courtL / 2, courtCZ = RAMP_WIDTH / 2;
+      makeBox(courtL, 0.08, courtW, courtFloorMat, courtCX, 0.04, courtCZ);
+      makeBox(courtL + 0.7, 0.06, courtW + 0.7, courtBorderMat, courtCX, 0.03, courtCZ);
+
+      function addCourtWall(x1, z1, x2, z2, h) {
+        var dx = x2 - x1, dz = z2 - z1, span = Math.hypot(dx, dz), yaw = Math.atan2(dx, dz) - Math.PI / 2;
+        var pn = new THREE.Mesh(new THREE.BoxGeometry(span, h, 0.08), courtWallMat);
+        pn.position.set((x1 + x2) / 2, h / 2, (z1 + z2) / 2); pn.rotation.y = yaw; scene.add(pn);
+        var tb = new THREE.Mesh(new THREE.BoxGeometry(span, 0.09, 0.11), fenceMat);
+        tb.position.set((x1 + x2) / 2, h, (z1 + z2) / 2); tb.rotation.y = yaw; scene.add(tb);
+        var pc = Math.max(2, Math.floor(span / 2.4) + 1);
+        for (var i = 0; i < pc; i++) {
+          var u = i / (pc - 1), po = new THREE.Mesh(new THREE.BoxGeometry(0.11, h, 0.11), fenceMat);
+          po.position.set(x1 + dx * u, h / 2, z1 + dz * u); po.castShadow = true; scene.add(po);
+        }
+        wallRides.push({ id: nextWallId++, x1: x1, z1: z1, x2: x2, z2: z2, yMin: 0.35, yMax: h + 0.2, nx: -dz / span, nz: dx / span, twoSided: true, label: 'COURT GLASS' });
+      }
+      var cMinX = courtX - 0.25, cMaxX = courtX + courtL + 0.25, cMinZ = courtCZ - courtW / 2 - 0.25, cMaxZ = courtCZ + courtW / 2 + 0.25;
+      addCourtWall(cMinX, cMinZ, cMinX, cMaxZ, 2.75);
+      addCourtWall(cMinX, cMaxZ, cMaxX, cMaxZ, 2.75);
+      addCourtWall(cMaxX, cMaxZ, cMaxX, cMinZ, 2.75);
+      colliders.push({ minX: cMinX - 0.15, maxX: cMinX + 0.15, minZ: cMinZ, maxZ: cMaxZ, maxY: 2.9 });
+      colliders.push({ minX: cMinX, maxX: cMaxX, minZ: cMaxZ - 0.15, maxZ: cMaxZ + 0.15, maxY: 2.9 });
+      colliders.push({ minX: cMaxX - 0.15, maxX: cMaxX + 0.15, minZ: cMinZ, maxZ: cMaxZ, maxY: 2.9 });
+
+      var bskX = courtX + courtL - 1.2;
+      function cLine(x, z, w, d) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, d), lineMat); m.position.set(x, 0.088, z); scene.add(m); }
+      cLine(bskX - 2.5, courtCZ - 1.8, 5, 0.11); cLine(bskX - 2.5, courtCZ + 1.8, 5, 0.11); cLine(bskX - 5, courtCZ, 0.11, 3.7);
+      var paint = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.012, 3.5), courtBorderMat); paint.position.set(bskX - 2.5, 0.083, courtCZ); scene.add(paint);
+      for (var ar = 0; ar < 20; ar++) {
+        var a0 = Math.PI / 2 + (ar / 20) * Math.PI, a1 = Math.PI / 2 + ((ar + 1) / 20) * Math.PI;
+        var ax0 = bskX + Math.cos(a0) * 5.85, az0 = courtCZ + Math.sin(a0) * 5.85;
+        var ax1 = bskX + Math.cos(a1) * 5.85, az1 = courtCZ + Math.sin(a1) * 5.85;
+        var seg = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(ax1 - ax0, az1 - az0) + 0.03, 0.02, 0.11), lineMat);
+        seg.position.set((ax0 + ax1) / 2, 0.088, (az0 + az1) / 2); seg.rotation.y = -Math.atan2(az1 - az0, ax1 - ax0); scene.add(seg);
+      }
+      var hoop = new THREE.Group();
+      var hp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 4.1, 12), metalMat); hp.position.y = 2.05; hp.castShadow = true; hoop.add(hp);
+      var ha = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.12, 0.12), metalMat); ha.position.set(-0.42, 3.35, 0); hoop.add(ha);
+      var hb = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.15, 1.75), lineMat); hb.position.set(-0.82, 3.45, 0); hb.castShadow = true; hoop.add(hb);
+      var hsq = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.42, 0.56), new THREE.MeshStandardMaterial({ color: 0xe53935 })); hsq.position.set(-0.825, 3.3, 0); hoop.add(hsq);
+      var hrim = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.032, 8, 18), new THREE.MeshStandardMaterial({ color: 0xff5722 })); hrim.rotation.x = Math.PI / 2; hrim.position.set(-1.14, 3.08, 0); hoop.add(hrim);
+      var hnet = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.17, 0.48, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true })); hnet.position.set(-1.14, 2.82, 0); hoop.add(hnet);
+      hoop.position.set(courtX + courtL - 0.5, 0, courtCZ); scene.add(hoop);
+
+      /* ---- Praça, flores, academia ao ar livre, árvores e postes ---- */
+      var plaza = new THREE.Mesh(new THREE.RingGeometry(3.3, 8.6, 36), pathMat);
+      plaza.rotation.x = -Math.PI / 2; plaza.position.set(parkX, 0.02, courtCZ); plaza.receiveShadow = true; scene.add(plaza);
+      var curb = new THREE.Mesh(new THREE.CylinderGeometry(3.45, 3.5, 0.22, 28), sideWallMat); curb.position.set(parkX, 0.11, courtCZ); scene.add(curb);
+      var bed  = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.3, 28), bushMat); bed.position.set(parkX, 0.16, courtCZ); scene.add(bed);
+      addBench(parkX - 3.5, courtCZ - 7.1, 0); addBench(parkX + 3.5, courtCZ - 7.1, 0);
+
+      var gymX = parkX - 12;
+      addPath(10, 12, gymX, 0.02, courtCZ);
+      [[-2,-3],[-2,3],[2,-3],[2,3]].forEach(function (o) {
+        var g = new THREE.Group();
+        var p = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 1.65, 10), gymMat); p.position.y = 0.82; p.castShadow = true; g.add(p);
+        var b = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.1, 8), benchMat); b.rotation.z = Math.PI / 2; b.position.y = 1.48; g.add(b);
+        var s = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 0.42), metalMat); s.position.set(0, 0.65, 0.35); g.add(s);
+        g.position.set(gymX + o[0], 0, courtCZ + o[1]); scene.add(g);
+      });
+
+      var flMats = [0xef4444, 0xfacc15, 0xec4899, 0xfb923c].map(function (c) { return new THREE.MeshStandardMaterial({ color: c }); });
+      for (var f = 0; f < 30; f++) {
+        var fr = ((f * 37) % 100) / 100 * 2.55, fa = f * 2.39996;
+        var fm = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), flMats[f % 4]);
+        fm.position.set(parkX + Math.cos(fa) * fr, 0.37, courtCZ + Math.sin(fa) * fr); scene.add(fm);
+      }
+      [[-19,12.6,1,0],[-9,12.7,1.1,1],[2,12.6,0.95,0],[13,12.7,1.15,1],[23,12.6,1,0],[-36,12.5,1.1,1],
+       [-21,-6.5,1,1],[-7.5,-6.5,0.95,0],[11.2,-6.5,1.05,1],[27.5,-6.5,0.95,0],[-34,-6.2,1.1,1]].forEach(function (b) {
+        var g = new THREE.Group(), sc = b[2];
+        var bo = new THREE.Mesh(new THREE.SphereGeometry(0.62 * sc, 10, 10), bushMat);
+        bo.position.y = 0.42 * sc; bo.scale.set(1.25, 0.85, 1.15); bo.castShadow = true; g.add(bo);
+        if (b[3]) {
+          for (var k = 0; k < 5; k++) {
+            var ka = (k / 5) * Math.PI * 2 + b[0] * 0.5;
+            var fl = new THREE.Mesh(new THREE.SphereGeometry(0.095 * sc, 6, 6), flMats[(k + Math.abs(Math.round(b[0]))) % 4]);
+            fl.position.set(Math.cos(ka) * 0.38 * sc, (0.55 + (k % 2) * 0.14) * sc, Math.sin(ka) * 0.38 * sc); g.add(fl);
+          }
+        }
+        g.position.set(b[0], 0, b[1]); scene.add(g);
+      });
+
+      var trunkMat = new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.9 });
+      [[-22,12.9,1.05],[0,12.9,0.9],[16,12.9,1],[34,12.9,1.1],[-38,-9.8,1.15],[36,-9.8,1.05],[45,2.5,1.15]].forEach(function (tp) {
+        var t = new THREE.Group();
+        var tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 2.7, 8), trunkMat); tr.position.y = 1.35; tr.castShadow = true; t.add(tr);
+        var f1 = new THREE.Mesh(new THREE.SphereGeometry(1.75, 12, 10), treeMat); f1.position.y = 3.35; f1.castShadow = true; t.add(f1);
+        var f2 = new THREE.Mesh(new THREE.SphereGeometry(1.2, 10, 8), treeAltMat); f2.position.set(0.85, 2.95, 0.45); t.add(f2);
+        var f3 = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8), treeAltMat); f3.position.set(-0.8, 3.05, -0.35); t.add(f3);
+        t.position.set(tp[0], 0, tp[1]); t.scale.setScalar(tp[2]); scene.add(t);
+      });
+
+      var bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff8dc, emissive: 0xfde68a, emissiveIntensity: 0.45 });
+      [[parkX - 8, courtCZ - 8],[parkX + 8, courtCZ - 8],[courtX + 1, courtCZ + 7],[courtX + 11, courtCZ + 7],[-12, -9.8],[12, -9.8]].forEach(function (lp) {
+        var p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 5.6, 8), metalMat); p.position.set(lp[0], 2.8, lp[1]); p.castShadow = true; scene.add(p);
+        var h = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), bulbMat); h.position.set(lp[0], 5.55, lp[1]); scene.add(h);
+      });
+
+      /* ---- Consultas de terreno / inclinação / superfície ---- */
+      function groundH(x, z) {
+        var h = 0;
+        if (x >= courtX && x <= courtX + courtL && Math.abs(z - courtCZ) <= courtW / 2) h = 0.08;
+        for (var i = 0; i < rampSurfaces.length; i++) {
+          var s = rampSurfaces[i];
+          if (Math.abs(z - s.zCenter) <= s.halfW && x >= s.xMin && x <= s.xMax) {
+            var span = s.x2 - s.x1;
+            var sy = Math.abs(span) < 0.0001 ? Math.max(s.y1, s.y2) : s.y1 + (s.y2 - s.y1) * clamp((x - s.x1) / span, 0, 1);
+            if (sy + THICK * 0.5 > h) h = sy + THICK * 0.5;
+          }
+        }
+        return h;
+      }
+
+      function slopeAt(x, z, dx, dz) {
+        var e = 0.09;
+        return (groundH(x + dx * e, z + dz * e) - groundH(x, z)) / e;
+      }
+
+      function surfaceAt(x, z) {
+        if (x >= courtX && x <= courtX + courtL && Math.abs(z - courtCZ) <= courtW / 2) return 'court';
+        if (Math.abs(z - roadZ) <= roadWidth / 2) return 'asphalt';
+        if (groundH(x, z) > 0.04) return 'concrete';
+        if (Math.abs(z - mainPathZ) <= 1.5 || Math.abs(z - connPathZ) <= 1.7 || Math.abs(z + 4.1) <= 1.8) return 'concrete';
+        if (Math.hypot(x - parkX, z - courtCZ) <= 8.6) return 'concrete';
+        return 'grass';
+      }
+
+      return {
+        rails: rails, wallRides: wallRides, endStops: endStops, colliders: colliders,
+        railDefaultMat: railDefaultMat, railHiMat: railHiMat,
+        groundH: groundH, slopeAt: slopeAt, surfaceAt: surfaceAt,
+        updateEnv: function (dt, t) {
+          var w = Math.sin(t * 1.45) * 0.032;
+          backRiver.position.y = -0.24 + w;
+          frontRiver.position.y = -0.26 - w;
+          tex.water.offset.x = (tex.water.offset.x + dt * 0.14) % 1;
+          for (var i = 0; i < clouds.length; i++) {
+            clouds[i].position.x += dt * (0.45 + (i % 3) * 0.22);
+            if (clouds[i].position.x > 135) clouds[i].position.x = -125;
+          }
+        }
+      };
+    }
+
+    /* =========================================================================
+       6. RIG 3D DOS SKATISTAS (ZYRO azul/dourado & KRONOS vermelho/dourado)
+       ========================================================================= */
+    function buildSkaterRig(isRival, tex) {
+      var root = new THREE.Group();
+      var tiltGroup = new THREE.Group();
+      root.add(tiltGroup);
+
+      var boardPivot = new THREE.Group();
+      boardPivot.position.y = 0.16;
+      tiltGroup.add(boardPivot);
+
+      var metal = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.72, roughness: 0.28 });
+      var sideM = new THREE.MeshStandardMaterial({ color: isRival ? 0xef4444 : 0x38bdf8, roughness: 0.45 });
+      var topM  = new THREE.MeshStandardMaterial({ color: 0x1e222b, roughness: 0.96 });
+      var botM  = new THREE.MeshStandardMaterial({ map: isRival ? tex.deckRival : tex.deckPlayer, roughness: 0.35 });
+      var dMats = [sideM, sideM, topM, botM, sideM, sideM];
+
+      var deck = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.085, 1.56), dMats);
+      deck.castShadow = true; boardPivot.add(deck);
+
+      var kickGeo = new THREE.BoxGeometry(0.8, 0.075, 0.42);
+      var nose = new THREE.Mesh(kickGeo, dMats); nose.position.set(0, 0.055, 0.94); nose.rotation.x = -0.28; nose.castShadow = true; boardPivot.add(nose);
+      var tail = new THREE.Mesh(kickGeo, dMats); tail.position.set(0, 0.055, -0.94); tail.rotation.x = 0.28; tail.castShadow = true; boardPivot.add(tail);
+
+      var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.015, 0.14), new THREE.MeshStandardMaterial({ color: isRival ? 0xfbbf24 : 0x38bdf8 }));
+      stripe.position.set(0, 0.048, 0.48); boardPivot.add(stripe);
+
+      var wheelM = new THREE.MeshStandardMaterial({ color: isRival ? 0xf97316 : 0xffca28, roughness: 0.38 });
+      var hubM   = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.5 });
+      var wheels = [];
+      [-0.58, 0.58].forEach(function (z) {
+        var bp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.04, 0.2), metal); bp.position.set(0, -0.055, z); boardPivot.add(bp);
+        var tr = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.76, 8), metal); tr.rotation.z = Math.PI / 2; tr.position.set(0, -0.105, z); boardPivot.add(tr);
+        [-0.39, 0.39].forEach(function (x) {
+          var w = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.095, 14), wheelM);
+          w.rotation.z = Math.PI / 2; w.position.set(x, -0.115, z);
+          w.add(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.12), hubM));
+          boardPivot.add(w); wheels.push(w);
+        });
+      });
+
+      var rider = new THREE.Group();
+      tiltGroup.add(rider);
+
+      var bodyM = new THREE.MeshStandardMaterial({ color: isRival ? 0xb91c1c : 0x0284c7, roughness: 0.38, metalness: 0.18 });
+      var trimM = new THREE.MeshStandardMaterial({ color: isRival ? 0xf59e0b : 0xfacc15, roughness: 0.3, metalness: 0.35 });
+      var faceM = new THREE.MeshStandardMaterial({ color: isRival ? 0x1e293b : 0xf8fafc, roughness: 0.25 });
+      var handM = new THREE.MeshStandardMaterial({ color: isRival ? 0x38bdf8 : 0xef4444, roughness: 0.35 });
+      var shoeM = new THREE.MeshStandardMaterial({ color: isRival ? 0x0f172a : 0xf8fafc, roughness: 0.65 });
+      var soleM = new THREE.MeshStandardMaterial({ color: isRival ? 0xf59e0b : 0x0284c7, roughness: 0.7 });
+
+      [-0.2, 0.2].forEach(function (x, i) {
+        var sg = new THREE.Group();
+        var sh = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.38), shoeM); sh.position.y = 0.055; sh.castShadow = true; sg.add(sh);
+        var so = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.035, 0.39), soleM); so.position.y = 0.015; sg.add(so);
+        sg.position.set(x, 0.2, i === 0 ? 0.28 : -0.28); sg.rotation.y = i === 0 ? 0.18 : -0.18; rider.add(sg);
+      });
+
+      var spine = new THREE.Group(); spine.position.set(0, 0.26, 0); rider.add(spine);
+      var base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.42, 18), bodyM); base.position.set(0, 0.21, -0.02); base.rotation.x = -0.08; base.castShadow = true; spine.add(base);
+      var belt = new THREE.Mesh(new THREE.TorusGeometry(0.275, 0.03, 8, 20), trimM); belt.rotation.x = Math.PI / 2; belt.position.y = 0.4; spine.add(belt);
+      var mid  = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.48, 18), bodyM); mid.position.set(0, 0.63, 0.02); mid.rotation.x = 0.08; mid.castShadow = true; spine.add(mid);
+
+      // Braços articulados de equilíbrio
+      var armL = new THREE.Group(); armL.position.set(-0.34, 0.76, 0.02);
+      var amL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.42, 10), trimM); amL.position.set(-0.14, -0.08, 0); amL.rotation.z = -1.05; armL.add(amL);
+      var ahL = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), shoeM); ahL.position.set(-0.32, -0.18, 0); armL.add(ahL);
+      spine.add(armL);
+
+      var armR = new THREE.Group(); armR.position.set(0.34, 0.76, 0.02);
+      var amR = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.42, 10), trimM); amR.position.set(0.14, -0.08, 0); amR.rotation.z = 1.05; armR.add(amR);
+      var ahR = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), shoeM); ahR.position.set(0.32, -0.18, 0); armR.add(ahR);
+      spine.add(armR);
+
+      // Mostrador e ponteiros do relógio
+      var dial = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 22), faceM); dial.rotation.x = Math.PI / 2; dial.position.set(0, 0.65, 0.31); spine.add(dial);
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.028, 8, 22), trimM); ring.position.set(0, 0.65, 0.335); spine.add(ring);
+      var clockHand = new THREE.Group(); clockHand.position.set(0, 0.65, 0.352);
+      var mBar = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.16, 0.024), handM); mBar.position.y = 0.07; clockHand.add(mBar); spine.add(clockHand);
+      var hourHand = new THREE.Group(); hourHand.position.set(0, 0.65, 0.346);
+      var hBar = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.1, 0.02), new THREE.MeshStandardMaterial({ color: isRival ? 0xfacc15 : 0x0f172a })); hBar.position.y = 0.045; hourHand.add(hBar); spine.add(hourHand);
+
+      // Pescoço, visor e coroa
+      var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.27, 0.34, 18), trimM); neck.position.set(0, 1.0, 0.07); neck.rotation.x = 0.16; neck.castShadow = true; spine.add(neck);
+      var visor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.1, 0.14), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.15, emissive: isRival ? 0xef4444 : 0x38bdf8, emissiveIntensity: 0.45 }));
+      visor.position.set(0, 1.02, 0.24); spine.add(visor);
+      var crown = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.13, 14), trimM); crown.position.set(0, 1.21, 0.1); spine.add(crown);
+      if (isRival) {
+        [-0.18, 0.18].forEach(function (bx) {
+          var bell = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), trimM); bell.position.set(bx, 1.19, 0.08); spine.add(bell);
+        });
+      }
+
+      // Anel de sombra projetado para leitura clara de aterrissagem
+      var shadowRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.42, 0.64, 24),
+        new THREE.MeshBasicMaterial({ color: isRival ? 0xef4444 : 0x06b6d4, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+      );
+      shadowRing.rotation.x = -Math.PI / 2;
+
+      return { root: root, tilt: tiltGroup, board: boardPivot, rider: rider, clockHand: clockHand, hourHand: hourHand, armL: armL, armR: armR, wheels: wheels, shadowRing: shadowRing };
+    }
+
+    /* =========================================================================
+       7. BOOT DO JOGO, ESTADO GLOBAL, COMBO E TELEPORTE DE SPOTS
+       ========================================================================= */
+    function boot() {
+      var viewport = document.getElementById('viewport');
+      var renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      } catch (e) {
+        showErr('WebGL não disponível neste dispositivo/navegador.');
+        return;
+      }
+
+      var w0 = Math.max(1, window.innerWidth);
+      var h0 = Math.max(1, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setSize(w0, h0);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      if ('outputEncoding' in renderer && THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+      if ('toneMapping' in renderer && THREE.ACESFilmicToneMapping) {
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.04;
+      }
+      viewport.appendChild(renderer.domElement);
+
+      var scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xcce4f4);
+      scene.fog = new THREE.Fog(0xd8e6f0, 95, 250);
+
+      var camera = new THREE.PerspectiveCamera(54, w0 / h0, 0.1, 600);
+      camera.position.set(16, 13, 21);
+
+      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x5c7c42, 0.85));
+      var sun = new THREE.DirectionalLight(0xfff5e0, 1.25);
+      sun.position.set(-22, 46, 26);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.camera.left = -46; sun.shadow.camera.right = 46;
+      sun.shadow.camera.top = 46; sun.shadow.camera.bottom = -46;
+      sun.shadow.camera.near = 2; sun.shadow.camera.far = 140;
+      sun.shadow.bias = -0.0008;
+      scene.add(sun); scene.add(sun.target);
+
+      var textures = buildTextures();
+      var world = buildParkWorld(scene, textures);
+      var particles = createParticleSystem(scene);
+      var playerRig = buildSkaterRig(false, textures);
+      var rivalRig = buildSkaterRig(true, textures);
+      scene.add(playerRig.root); scene.add(playerRig.shadowRing);
+      scene.add(rivalRig.root); scene.add(rivalRig.shadowRing);
+
+      /* ---- Estado geral ---- */
+      var CFG = { minX: -41, maxX: 46, minZ: -19.2, maxZ: 12.6, maxSpeed: 17.8, gravity: 25.5 };
+      var COMBO_MAX = 2.85;
+      var phase = 'title';          // 'title' | 'playing' | 'paused' | 'gameover'
+      var mode = 'skate';           // 'skate' | 'timed' | 'free'
+      var difficulty = 'pro';       // 'easy' | 'pro' | 'legend'
+      var camMode = 'dynamic';      // 'dynamic' | 'wide' | 'close'
+      var highScores = loadHighScores();
+      var bestScore = Math.max(Number(store.get(BEST_KEY) || 0) || 0, highScores[0] ? highScores[0].score : 0);
+      var runStartBest = bestScore;
+
+      var pos = new THREE.Vector3(4.5, world.groundH(4.5, 0), 0);
+      var vel = new THREE.Vector3(0, 0, 0);
+      var heading = Math.PI / 2;
+      var grounded = true, airTime = 0, coyote = 0;
+      var slopePitch = 0, visualWallTilt = 0, camRoll = 0;
+      var score = 0, pendingPts = 0, combo = 0, comboTimer = 0, comboLine = [];
+      var timeLeft = TIMED_SECONDS, lastTickSec = -1;
+      var airTrickIds = [], lastSetId = null, lastSetRepeat = 0;
+      var trickAnim = { active: false, t: 0, dur: 0.42, ax: 0, ay: 0, az: 0, grab: null };
+      var grind = null, grindCD = 0, lastRailId = -1, hiRailId = -1, nearRail = false;
+      var wallRide = null, wallCD = 0, lastWallId = -1, nearWall = false;
+      var sparkAcc = 0, dustAcc = 0, stumble = 0, landSquash = 0;
+      var shake = { time: 0, dur: 0.3, amt: 0 };
+      var camTarget = new THREE.Vector3(), camLook = new THREE.Vector3(), camInit = false;
+      var elapsed = 0, lastTime = performance.now();
+
+      var stats = freshStats();
+      function freshStats() {
+        return { score: 0, bestCombo: 0, tricks: 0, grinds: 0, maxGrind: 0, walls: 0, bails: 0 };
+      }
+
+      /* ---- Estado S.K.A.T.E. 1v1 ---- */
+      var skate = freshSkate();
+      var skatePauseT = 0, skateNextFn = null, skateTickSec = -1, secondTryUsed = false;
+      function freshSkate() {
+        var c = DIFF_CFG[difficulty];
+        return { active: false, pLetters: 0, aLetters: 0, stage: 'ai_demo', round: 1, targetId: null, targetName: '', arrow: '⭐', hint: '', timer: c.turnSec, dur: c.turnSec, banner: '', tone: 'rival', lastTry: false, winner: null };
+      }
+      var prevPLetters = 0, prevALetters = 0;
+
+      /* ---- Rival IA (KRONOS) ---- */
+      var ai = {
+        visible: true, pos: new THREE.Vector3(-4, 0, 5), heading: Math.PI / 2,
+        mode: 'cruise', timer: 0, dur: 1.65, trick: null, specialId: null,
+        willFail: false, stumble: 0, didPop: false, didFin: false, angle: 0, onDone: null
+      };
+
+      /* ---- Referências DOM ---- */
+      var $ = function (id) { return document.getElementById(id); };
+      var elStart = $('start-screen'), elHud = $('hud'), elPause = $('pause-modal');
+      var elRankModal = $('rank-modal'), elOver = $('gameover-modal'), elSpotMenu = $('spot-menu');
+      var elPopup = $('popup'), elPopMain = $('popup-main'), elPopSub = $('popup-sub');
+
+      $('loader').classList.add('hidden');
+      elStart.classList.remove('hidden');
+
+      if (isTouchDevice) {
+        $('start-hint').textContent = 'ESQ: move & segura grind · DIR: flick manobra / toque ollie';
+        $('grind-sub').textContent = 'SEGURE ESQ · DESLIZE ◀ ▶ EQUILIBRA · SOLTE P/ SAIR';
+        $('wall-sub').textContent = 'TOQUE / FLICK DIR = WALLIE POP!';
+      }
+
+      // Preenche guia de manobras no menu de pausa
+      $('guide-trick-list').innerHTML = TRICKS.map(function (t) {
+        return '<div class="trick-item"><div><span>' + t.arrow + '</span> <span class="tn">' + t.name + '</span></div><span class="tk">' + t.keyHint + '</span></div>';
+      }).join('');
+
+      function escHtml(str) {
+        return String(str).replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+      }
+
+      function renderRankList(targetEl, limit) {
+        var list = highScores.slice(0, limit || 10);
+        targetEl.innerHTML = list.map(function (e, idx) {
+          var modeLabel = e.mode === 'skate' ? ('S.K.A.T.E.' + (e.badge ? ' · ' + e.badge : '')) : (e.mode === 'timed' ? 'SESSÃO 2:00' : 'LIVRE');
+          return '<div class="rank-row' + (idx === 0 ? ' top1' : '') + '">' +
+            '<div class="rank-left">' +
+              '<span class="rank-pos">#' + (idx + 1) + '</span>' +
+              '<div style="min-width:0"><div class="rank-name">' + escHtml(e.name) + '</div><div class="rank-meta">' + escHtml(modeLabel) + ' · ×' + e.bestCombo + ' · ' + escHtml(e.date) + '</div></div>' +
+            '</div>' +
+            '<span class="rank-pts">' + fmt(e.score) + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      function syncAudioButtons() {
+        var m = sound.isMuted();
+        var icon = m ? '🔇' : '🔊';
+        ['start-audio-btn', 'audio-btn'].forEach(function (id) {
+          var b = $(id); b.textContent = icon; b.classList.toggle('muted', m);
+        });
+        $('pm-audio').textContent = m ? '🔇 SOM: OFF' : '🔊 SOM: ON';
+      }
+      syncAudioButtons();
+
+      function showPopup(text, sub, tone) {
+        elPopMain.textContent = text;
+        if (sub) { elPopSub.textContent = sub; elPopSub.classList.remove('hidden'); }
+        else elPopSub.classList.add('hidden');
+        elPopup.className = 'tone-' + (tone || 'default');
+        void elPopup.offsetWidth;
+        elPopup.classList.add('show');
+      }
+
+      function triggerShake(amt, dur) {
+        shake.amt = Math.max(shake.amt, amt);
+        shake.dur = Math.max(shake.dur, dur);
+        shake.time = Math.max(shake.time, dur);
+      }
+
+      function setRailHi(rail) {
+        var id = rail ? rail.id : -1;
+        if (id === hiRailId) return;
+        if (hiRailId !== -1) {
+          var prev = world.rails.find(function (r) { return r.id === hiRailId; });
+          if (prev) prev.mesh.material = world.railDefaultMat;
+        }
+        hiRailId = id;
+        if (rail) rail.mesh.material = world.railHiMat;
+      }
+
+      /* ---- Sistema de Combo & Pontuação ---- */
+      function addCombo(label, pts) {
+        pendingPts += Math.round(pts);
+        combo++;
+        comboTimer = COMBO_MAX;
+        comboLine.push(label);
+        if (comboLine.length > 5) comboLine.shift();
+        if (combo > stats.bestCombo) stats.bestCombo = combo;
+      }
+
+      function bankCombo(withChime) {
+        if (pendingPts <= 0) { combo = 0; comboLine = []; return; }
+        var mult = Math.max(1, combo);
+        var total = Math.round(pendingPts * (1 + (mult - 1) * 0.45));
+        score += total;
+        if (score > bestScore) { bestScore = score; store.set(BEST_KEY, String(Math.round(bestScore))); }
+        if (withChime && mult >= 2) {
+          sound.playComboBank(mult);
+          showPopup('COMBO ×' + mult, '+' + fmt(total) + ' PTS', 'clean');
+        }
+        pendingPts = 0; combo = 0; comboLine = []; comboTimer = 0;
+      }
+
+      function loseCombo() { pendingPts = 0; combo = 0; comboLine = []; comboTimer = 0; }
+
+      function teleportTo(x, z, hd, popTitle, popSub) {
+        pos.set(x, world.groundH(x, z), z);
+        vel.set(0, 0, 0);
+        heading = hd;
+        grounded = true; airTime = 0; coyote = 0;
+        grind = null; wallRide = null; grindCD = 0; wallCD = 0;
+        trickAnim.active = false; airTrickIds = [];
+        playerRig.board.rotation.set(0, 0, 0);
+        playerRig.rider.rotation.set(0, 0, 0);
+        playerRig.rider.position.y = 0;
+        visualWallTilt = 0; slopePitch = 0; stumble = 0;
+        shake.time = 0; shake.amt = 0;
+        if (joyL.el) joyL.el.classList.remove('joy-grind');
+        setRailHi(null);
+        if (popTitle) showPopup(popTitle, popSub, 'special');
+      }
+
+      function respawn(withPop) {
+        var sx = mode === 'skate' ? 2.0 : 4.5;
+        var sz = mode === 'skate' ? -4.0 : 0.0;
+        teleportTo(sx, sz, Math.PI / 2, withPop ? 'REPOSICIONADO' : null);
+      }
+
+      /* =========================================================================
+         8. FÍSICA, MANOBRAS, GRIND MANUAL, WALL RIDE & DUELO S.K.A.T.E.
+         ========================================================================= */
+      function startTrickAnim(t) {
+        trickAnim.active = true; trickAnim.t = 0;
+        trickAnim.dur = t.diff >= 3 ? 0.44 : 0.39;
+        trickAnim.ax = t.ax; trickAnim.ay = t.ay; trickAnim.az = t.az; trickAnim.grab = t.grab || null;
+      }
+
+      function executeTrick(t) {
+        if (phase !== 'playing') return;
+        // 1. Saindo de WALL RIDE -> WALLIE POP!
+        if (wallRide) {
+          var wr = wallRide;
+          stats.walls++;
+          if (wr.dur >= 0.25) airTrickIds.push('wallride');
+          pos.x += wr.nx * 0.36; pos.z += wr.nz * 0.36;
+          vel.x = wr.tx * Math.max(8.5, wr.speed) + wr.nx * 6.0;
+          vel.z = wr.tz * Math.max(8.5, wr.speed) + wr.nz * 6.0;
+          vel.y = 9.9;
+          lastWallId = wr.wall.id; wallCD = 0.42; wallRide = null; grounded = false; airTime = 0;
+          triggerShake(0.22, 0.16);
+          particles.spawn(pos.x, pos.y + 0.3, pos.z, 10, 'wall', { x: wr.nx, y: 1, z: wr.nz });
+          sound.playOllie(true);
+          if (t.jump) {
+            addCombo('WALLIE', 220); airTrickIds.push('wallie');
+            showPopup('WALLIE!', '+220', 'wall');
+          } else {
+            var wp = Math.round(t.pts * 1.9);
+            addCombo('WALL ' + t.short, wp); airTrickIds.push('wallie'); airTrickIds.push(t.id);
+            startTrickAnim(t); sound.playTrick(combo);
+            showPopup('WALL ' + t.name + '!', '+' + wp, 'wall');
+          }
+          return;
+        }
+
+        // 2. Saindo de GRIND MANUAL -> POP OUT!
+        if (grind) {
+          var g = grind;
+          finishGrindStats(g);
+          vel.x = g.dirX * g.speed; vel.z = g.dirZ * g.speed;
+          vel.y = t.jump ? 9.6 : 7.8;
+          lastRailId = g.rail.id; grindCD = 0.36; grind = null; grounded = false; airTime = 0;
+          if (joyL.el) joyL.el.classList.remove('joy-grind');
+          setRailHi(null);
+          sound.playOllie(false);
+          particles.spawn(pos.x, pos.y, pos.z, 7, 'grind');
+          if (t.jump) {
+            showPopup('POP OUT!', null, 'grind');
+          } else {
+            var gp = Math.round(t.pts * 1.65);
+            addCombo(t.short, gp); airTrickIds.push(t.id);
+            startTrickAnim(t); sound.playTrick(combo);
+            showPopup(t.name, '+' + gp, 'grind');
+          }
+          return;
+        }
+
+        // 3. Ollie normal
+        var canJump = grounded || coyote > 0;
+        if (t.jump) {
+          if (canJump) {
+            vel.y = 9.75; grounded = false; coyote = 0; airTime = 0; landSquash = -0.18;
+            sound.playOllie(false);
+            particles.spawn(pos.x, pos.y, pos.z, 5, 'dust');
+            showPopup('OLLIE', null, 'default');
+          }
+          return;
+        }
+
+        // 4. Flip / Grab
+        var wasAir = !canJump;
+        if (canJump) {
+          vel.y = 7.6; grounded = false; coyote = 0; airTime = 0;
+          sound.playOllie(false);
+          particles.spawn(pos.x, pos.y, pos.z, 4, 'dust');
+        }
+        var pts = Math.round(t.pts * (wasAir ? 1.55 : 1));
+        addCombo(t.short, pts); airTrickIds.push(t.id);
+        startTrickAnim(t); sound.playTrick(combo);
+        showPopup(t.name, '+' + pts, wasAir ? 'clean' : 'default');
+      }
+
+      function handleBail(label) {
+        trickAnim.active = false; playerRig.board.rotation.set(0, 0, 0);
+        loseCombo(); stats.bails++;
+        vel.x *= 0.28; vel.z *= 0.28; airTrickIds = [];
+        sound.playBail();
+        showPopup(label, 'COMBO PERDIDO', 'bail');
+        particles.spawn(pos.x, pos.y + 0.15, pos.z, 14, 'bail');
+        triggerShake(0.55, 0.38); stumble = 0.58;
+        if (mode === 'skate' && (skate.stage === 'player_copy' || skate.stage === 'player_set')) {
+          skate.timer = Math.max(0.4, skate.timer - 2.2);
+          skate.banner = 'BAIL! -2.2s · TENTE DE NOVO!';
+          skate.tone = 'bad';
+        }
+      }
+
+      /* ---- GRIND MANUAL: encaixe, manutenção segurando joystick e equilíbrio ---- */
+      function tryStartGrind() {
+        if (vel.y > 4.2) return;
+        for (var i = 0; i < world.rails.length; i++) {
+          var r = world.rails[i];
+          if (r.id === lastRailId && grindCD > 0) continue;
+          var abx = r.x2 - r.x1, aby = r.y2 - r.y1, abz = r.z2 - r.z1;
+          var len2 = abx * abx + aby * aby + abz * abz;
+          if (len2 < 0.001) continue;
+          var t = ((pos.x - r.x1) * abx + (pos.y - r.y1) * aby + (pos.z - r.z1) * abz) / len2;
+          if (t < 0.01 || t > 0.99) continue;
+          var px = r.x1 + abx * t, py = r.y1 + aby * t, pz = r.z1 + abz * t;
+          if (Math.hypot(pos.x - px, pos.z - pz) < 0.96 && Math.abs(pos.y - py) < 0.88) {
+            var len = Math.sqrt(len2), dx = abx / len, dy = aby / len, dz = abz / len;
+            var sp = vel.x * dx + vel.z * dz, hSpd = Math.hypot(vel.x, vel.z);
+            if (Math.abs(sp) < 4.5) {
+              var sgn = sp === 0 ? (Math.sin(heading) * dx >= 0 ? 1 : -1) : (sp < 0 ? -1 : 1);
+              sp = sgn * Math.max(5.8, Math.min(9.5, hSpd * 0.9));
+            } else {
+              sp = (sp >= 0 ? 1 : -1) * clamp(Math.abs(sp) * 1.06, 5.8, 16.5);
+            }
+            var cross = Math.abs(Math.sin(heading) * dz - Math.cos(heading) * dx);
+            var gType = cross > 0.58 ? 'BOARDSLIDE' : (airTime > 0.42 ? '5-0 GRIND' : '50-50 GRIND');
+            if (trickAnim.active) { trickAnim.active = false; playerRig.board.rotation.set(0, 0, 0); }
+            grind = {
+              rail: r, t: t, dirX: dx, dirY: dy, dirZ: dz, speed: sp, len: len, type: gType,
+              balance: (Math.random() - 0.5) * 0.16, balVel: 0,
+              driftDir: Math.random() < 0.5 ? -1 : 1, driftT: 0.5,
+              holdGrace: 0.42, holding: joyL.active || anyMoveKey(),
+              lockDx: joyL.active ? joyL.dx : 0, lockDy: joyL.active ? joyL.dy : 0,
+              dur: 0, pts: 0
+            };
+            grounded = false; vel.set(0, 0, 0); setRailHi(r);
+            if (joyL.active && joyL.el) joyL.el.classList.add('joy-grind');
+            addCombo(gType, 130);
+            sound.playGrindLock(); triggerShake(0.14, 0.12);
+            particles.spawn(px, py, pz, 8, 'grind');
+            showPopup(gType, 'SEGURE + EQUILIBRE', 'grind');
+            return;
+          }
+        }
+      }
+
+      function finishGrindStats(g) {
+        stats.grinds++;
+        if (g.dur > stats.maxGrind) stats.maxGrind = Number(g.dur.toFixed(2));
+        pendingPts = Math.round(pendingPts);
+        if (g.dur >= 0.45) airTrickIds.push('grind');
+      }
+
+      function exitGrindClean(g, atEnd) {
+        finishGrindStats(g);
+        vel.x = g.dirX * g.speed; vel.z = g.dirZ * g.speed;
+        if (!atEnd) {
+          var side = g.balance >= 0 ? 1 : -1;
+          vel.x += -g.dirZ * side * 2.1; vel.z += g.dirX * side * 2.1; vel.y = 3.0;
+          showPopup('SOLTOU!', '+' + Math.round(g.pts), 'grind');
+        } else {
+          vel.y = 2.6;
+          showPopup('RAIL COMPLETO!', '+' + Math.round(g.pts), 'clean');
+          particles.spawn(pos.x, pos.y, pos.z, 8, 'clean');
+        }
+        lastRailId = g.rail.id; grindCD = 0.42; grind = null; grounded = false; airTime = 0.1;
+        setRailHi(null);
+        if (joyL.el) joyL.el.classList.remove('joy-grind');
+      }
+
+      function updateGrind(dt) {
+        var g = grind;
+        g.dur += dt; comboTimer = COMBO_MAX;
+        g.holding = joyL.active || anyMoveKey();
+        if (joyL.el) joyL.el.classList.toggle('joy-grind', joyL.active);
+
+        if (g.holding) g.holdGrace = Math.min(0.36, g.holdGrace + dt * 2.5);
+        else {
+          g.holdGrace -= dt;
+          if (g.holdGrace <= 0) { exitGrindClean(g, false); return; }
+        }
+
+        g.driftT -= dt;
+        if (g.driftT <= 0) {
+          g.driftT = 0.45 + Math.random() * 0.55;
+          g.driftDir = Math.random() < 0.55 ? (g.balance >= 0 ? 1 : -1) : -g.driftDir;
+        }
+        var ramp = 1 + Math.min(1.6, g.dur * 0.45);
+        var sway = g.driftDir * 1.05 * ramp + g.balance * 1.45 * ramp;
+
+        var steer = 0;
+        if (joyL.active) {
+          steer = clamp((joyL.dx - g.lockDx) * 2.1 + (joyL.dy - g.lockDy) * 0.85, -1, 1);
+          g.lockDx *= Math.exp(-0.65 * dt); g.lockDy *= Math.exp(-0.65 * dt);
+        } else {
+          steer = kAxis('KeyS', 'ArrowDown') - kAxis('KeyW', 'ArrowUp');
+          if (keys.ShiftLeft || keys.ShiftRight || keys.KeyE) {
+            var ad = kAxis('KeyD', 'ArrowRight') - kAxis('KeyA', 'ArrowLeft');
+            if (ad !== 0) steer = ad;
+          } else {
+            var right = g.dirX * g.speed > 0;
+            if (right && (keys.KeyA || keys.ArrowLeft)) steer = -0.85;
+            if (!right && (keys.KeyD || keys.ArrowRight)) steer = 0.85;
+          }
+        }
+
+        g.balVel += (sway + steer * 4.4) * dt;
+        g.balVel *= Math.exp(-3.4 * dt);
+        g.balance += g.balVel * dt;
+
+        if (Math.abs(g.balance) >= 1) {
+          var sg = g.balance >= 0 ? 1 : -1;
+          vel.x = g.dirX * g.speed * 0.4 - g.dirZ * sg * 2.6;
+          vel.z = g.dirZ * g.speed * 0.4 + g.dirX * sg * 2.6;
+          vel.y = 2.2;
+          lastRailId = g.rail.id; grindCD = 0.55; grind = null; grounded = false;
+          setRailHi(null); if (joyL.el) joyL.el.classList.remove('joy-grind');
+          handleBail('DESEQUILIBROU!');
+          return;
+        }
+
+        g.speed -= g.dirY * 14 * dt;
+        if (Math.abs(g.speed) < 3.6) g.speed = (g.speed >= 0 ? 1 : -1) * 3.6;
+        g.t += (g.speed * dt) / g.len;
+
+        var bonus = Math.abs(g.balance) < 0.28 ? 1.45 : 1;
+        var tick = 210 * bonus * dt;
+        g.pts += tick; pendingPts += tick;
+
+        sparkAcc += dt;
+        if (sparkAcc > 0.045) {
+          sparkAcc = 0;
+          var ss = g.speed >= 0 ? 1 : -1;
+          particles.spawn(pos.x, pos.y, pos.z, 2, 'grind', { x: g.dirX * ss, y: 0, z: g.dirZ * ss });
+        }
+
+        if (g.t <= 0.01 || g.t >= 0.99) {
+          g.t = clamp(g.t, 0, 1);
+          pos.set(g.rail.x1 + (g.rail.x2 - g.rail.x1) * g.t, g.rail.y1 + (g.rail.y2 - g.rail.y1) * g.t, g.rail.z1 + (g.rail.z2 - g.rail.z1) * g.t);
+          exitGrindClean(g, true);
+          return;
+        }
+        pos.set(g.rail.x1 + (g.rail.x2 - g.rail.x1) * g.t, g.rail.y1 + (g.rail.y2 - g.rail.y1) * g.t, g.rail.z1 + (g.rail.z2 - g.rail.z1) * g.t);
+        var sgn2 = g.speed >= 0 ? 1 : -1;
+        heading = Math.atan2(g.dirX * sgn2, g.dirZ * sgn2);
+      }
+
+      /* ---- WALL RIDE ---- */
+      function tryStartWallRide(nx, nz) {
+        var hSpd = Math.hypot(vel.x, vel.z);
+        if (hSpd < 4.2) return false;
+        for (var i = 0; i < world.wallRides.length; i++) {
+          var w = world.wallRides[i];
+          if (w.id === lastWallId && wallCD > 0) continue;
+          if (pos.y < w.yMin || pos.y > w.yMax) continue;
+          var wx = w.x2 - w.x1, wz = w.z2 - w.z1, len = Math.hypot(wx, wz);
+          var t = ((nx - w.x1) * wx + (nz - w.z1) * wz) / (len * len);
+          if (t < 0.02 || t > 0.98) continue;
+          var px = w.x1 + wx * t, pz = w.z1 + wz * t;
+          var sd = (nx - px) * w.nx + (nz - pz) * w.nz;
+          var side = 1;
+          if (sd < 0) { if (!w.twoSided) continue; side = -1; }
+          if (Math.abs(sd) > 1.02) continue;
+          var oNx = w.nx * side, oNz = w.nz * side;
+          if (vel.x * oNx + vel.z * oNz > 2.4) continue;
+          var utx = wx / len, utz = wz / len, along = vel.x * utx + vel.z * utz;
+          var tSign = along >= 0 ? 1 : -1, tx = utx * tSign, tz = utz * tSign;
+          if (Math.abs(along) < 1.4 && hSpd < 6.0) continue;
+          var rSpd = clamp(Math.max(hSpd * 0.98, 9.2), 9, 17.5);
+          var rollSign = (tx * oNz - tz * oNx) >= 0 ? 1 : -1;
+          if (trickAnim.active) { trickAnim.active = false; playerRig.board.rotation.set(0, 0, 0); }
+          wallRide = { wall: w, nx: oNx, nz: oNz, tx: tx, tz: tz, speed: rSpd, dur: 0, maxDur: 1.55, rollSign: rollSign };
+          pos.x = px + oNx * 0.24; pos.z = pz + oNz * 0.24;
+          vel.y = clamp(Math.max(vel.y * 0.45, 2.5), 1.8, 4.8);
+          vel.x = tx * rSpd; vel.z = tz * rSpd; grounded = false;
+          addCombo('WALL RIDE', 160);
+          sound.playWallAttach(); triggerShake(0.16, 0.14);
+          particles.spawn(pos.x, pos.y + 0.3, pos.z, 8, 'wall', { x: oNx, y: 0.4, z: oNz });
+          showPopup('WALL RIDE!', 'ESPAÇO / FLICK = WALLIE', 'wall');
+          return true;
+        }
+        return false;
+      }
+
+      function updateWallRide(dt) {
+        var wr = wallRide, w = wr.wall;
+        wr.dur += dt; comboTimer = COMBO_MAX;
+        vel.y -= 6.8 * dt; pos.y += vel.y * dt;
+        pos.x += wr.tx * wr.speed * dt; pos.z += wr.tz * wr.speed * dt;
+        var wx = w.x2 - w.x1, wz = w.z2 - w.z1;
+        var t = ((pos.x - w.x1) * wx + (pos.z - w.z1) * wz) / (wx * wx + wz * wz);
+        pos.x = w.x1 + wx * clamp(t, 0, 1) + wr.nx * 0.24;
+        pos.z = w.z1 + wz * clamp(t, 0, 1) + wr.nz * 0.24;
+        heading = Math.atan2(wr.tx, wr.tz);
+        pendingPts += 240 * dt;
+        sparkAcc += dt;
+        if (sparkAcc > 0.055) {
+          sparkAcc = 0;
+          particles.spawn(pos.x - wr.nx * 0.25, pos.y + 0.25, pos.z - wr.nz * 0.25, 2, 'wall', { x: wr.nx, y: 0.2, z: wr.nz });
+        }
+        var gh = world.groundH(pos.x, pos.z);
+        if (t <= 0.01 || t >= 0.99 || pos.y <= gh + 0.16 || pos.y >= w.yMax + 0.2 || wr.dur >= wr.maxDur) {
+          stats.walls++; pendingPts = Math.round(pendingPts);
+          if (wr.dur >= 0.25) airTrickIds.push('wallride');
+          pos.x += wr.nx * 0.34; pos.z += wr.nz * 0.34;
+          vel.x = wr.tx * wr.speed * 0.9 + wr.nx * 3.2;
+          vel.z = wr.tz * wr.speed * 0.9 + wr.nz * 3.2;
+          vel.y = Math.max(vel.y, 1.5);
+          lastWallId = w.id; wallCD = 0.42; wallRide = null; grounded = false; airTime = 0.15;
+        }
+      }
+
+      /* ---- Física principal do skatista ---- */
+      var tmpWish = new THREE.Vector3();
+      function updatePlayer(dt) {
+        if (grindCD > 0) grindCD -= dt;
+        if (wallCD > 0) wallCD -= dt;
+        if (coyote > 0) coyote -= dt;
+        if (grind) { updateGrind(dt); return; }
+        if (wallRide) { updateWallRide(dt); return; }
+
+        var lx = joyL.active ? joyL.dx : (kAxis('KeyD', 'ArrowRight') - kAxis('KeyA', 'ArrowLeft'));
+        var ly = joyL.active ? joyL.dy : (kAxis('KeyS', 'ArrowDown') - kAxis('KeyW', 'ArrowUp'));
+        tmpWish.set(lx, 0, ly);
+        var wLen = Math.min(tmpWish.length(), 1);
+        if (wLen < 0.03) wLen = 0;
+        var surf = world.surfaceAt(pos.x, pos.z);
+        var maxSp = (surf === 'grass' && grounded) ? CFG.maxSpeed * 0.72 : CFG.maxSpeed;
+        var tx = 0, tz = 0;
+        if (wLen > 0) {
+          var inv = 1 / tmpWish.length();
+          tx = tmpWish.x * inv * maxSp * wLen;
+          tz = tmpWish.z * inv * maxSp * wLen;
+        }
+        var k = grounded ? (wLen > 0.05 ? 6.8 : 2.3) : 1.75;
+        var blend = 1 - Math.exp(-k * dt);
+        vel.x += (tx - vel.x) * blend;
+        vel.z += (tz - vel.z) * blend;
+
+        if (grounded) {
+          var sp = Math.hypot(vel.x, vel.z);
+          if (sp > 0.06) {
+            var sl = world.slopeAt(pos.x, pos.z, vel.x / sp, vel.z / sp);
+            var ac = (20.5 * sl) / (1 + sl * sl);
+            vel.x -= (vel.x / sp) * ac * dt; vel.z -= (vel.z / sp) * ac * dt;
+          }
+          if (surf === 'grass' && sp > 4.5) {
+            dustAcc += dt;
+            if (dustAcc > 0.14) { dustAcc = 0; particles.spawn(pos.x, pos.y, pos.z, 1, 'dust'); }
+          }
+        }
+
+        var nx = clamp(pos.x + vel.x * dt, CFG.minX, CFG.maxX);
+        var nz = clamp(pos.z + vel.z * dt, CFG.minZ, CFG.maxZ);
+        if (nz <= CFG.minZ && pos.y < 1.5 && vel.z < 0) vel.z = Math.max(2, -vel.z * 0.35);
+        if (nz >= CFG.maxZ && pos.y < 1.5 && vel.z > 0) vel.z = -Math.max(2, vel.z * 0.35);
+
+        // End stops no topo das rampas
+        for (var e = 0; e < world.endStops.length; e++) {
+          var st = world.endStops[e];
+          if (nz >= st.zMin && nz <= st.zMax && pos.y >= st.yFloor - 0.5 && pos.y <= st.yFloor + st.height) {
+            if ((st.pushSignX < 0 && pos.x <= st.x + 0.25 && nx >= st.x - 0.38) ||
+                (st.pushSignX > 0 && pos.x >= st.x - 0.25 && nx <= st.x + 0.38)) {
+              vel.x = st.pushSignX * Math.max(3.2, Math.min(9.5, Math.abs(vel.x) * 0.6));
+              if (!grounded && vel.y > 0) vel.y *= 0.4;
+              nx = st.x + st.pushSignX * 0.4;
+              triggerShake(0.14, 0.14);
+            }
+          }
+        }
+
+        // Checa Wall Ride ANTES do colisor empurrar para fora!
+        if (!grounded && wallCD <= 0 && tryStartWallRide(nx, nz)) return;
+
+        // Colisores AABB (prédios, paredes, quadra)
+        for (var ci = 0; ci < world.colliders.length; ci++) {
+          var c = world.colliders[ci];
+          if (pos.y > (c.maxY || 3.1)) continue;
+          if (nx > c.minX - 0.42 && nx < c.maxX + 0.42 && nz > c.minZ - 0.42 && nz < c.maxZ + 0.42) {
+            var dl = Math.abs(nx - (c.minX - 0.42)), dr = Math.abs(c.maxX + 0.42 - nx);
+            var df = Math.abs(nz - (c.minZ - 0.42)), db = Math.abs(c.maxZ + 0.42 - nz);
+            var mn = Math.min(dl, dr, df, db);
+            if (mn === dl) nx = c.minX - 0.42; else if (mn === dr) nx = c.maxX + 0.42;
+            else if (mn === df) nz = c.minZ - 0.42; else nz = c.maxZ + 0.42;
+          }
+        }
+
+        var gh = world.groundH(nx, nz);
+        if (grounded) {
+          var dy = gh - pos.y;
+          if (dy > 0.95) {
+            vel.x *= 0.25; vel.z *= 0.25;
+          } else {
+            var spN = Math.hypot(vel.x, vel.z);
+            var dx = spN > 0.05 ? vel.x / spN : Math.sin(heading);
+            var dz = spN > 0.05 ? vel.z / spN : Math.cos(heading);
+            var pSl = world.slopeAt(pos.x, pos.z, dx, dz);
+            var nSl = world.slopeAt(nx, nz, dx, dz);
+            slopePitch += (clamp(-Math.atan(nSl), -0.68, 0.68) - slopePitch) * Math.min(1, dt * 14);
+            if (dy < -0.55) {
+              pos.x = nx; pos.z = nz; grounded = false; coyote = 0.14; airTime = 0;
+              vel.y = Math.max(0.4, spN * 0.12);
+            } else {
+              pos.x = nx; pos.z = nz; pos.y = gh; coyote = 0.12;
+              if (spN > 5.8 && pSl > 0.48 && nSl < 0.15) {
+                grounded = false; coyote = 0; airTime = 0; vel.y = clamp(spN * 0.62, 5.4, 10.6);
+                sound.playOllie(false); addCombo('AIR', 90); showPopup('BIG AIR!', '+90', 'default');
+                particles.spawn(pos.x, pos.y, pos.z, 6, 'dust');
+              } else if (spN > 6.6 && pSl < -0.45 && nSl > -0.1) {
+                grounded = false; coyote = 0; airTime = 0; vel.y = Math.min(spN * 0.46, 8.2);
+                sound.playOllie(false); showPopup('LAUNCH!', null, 'default');
+              }
+            }
+          }
+        } else {
+          pos.x = nx; pos.z = nz;
+          vel.y -= CFG.gravity * dt; pos.y += vel.y * dt; airTime += dt;
+          slopePitch *= Math.exp(-7 * dt);
+          tryStartGrind();
+          if (grind) return;
+
+          var ghN = world.groundH(pos.x, pos.z);
+          if (pos.y <= ghN && vel.y <= 0) {
+            var imp = Math.abs(vel.y);
+            pos.y = ghN; vel.y = 0; grounded = true;
+            landSquash = clamp(imp * 0.022, 0.08, 0.24);
+            var prog = trickAnim.active ? trickAnim.t / trickAnim.dur : 1;
+            if (trickAnim.active && prog < 0.62) {
+              handleBail('BAIL!');
+            } else {
+              var didT = airTrickIds.length > 0;
+              if (trickAnim.active) { trickAnim.active = false; playerRig.board.rotation.set(0, 0, 0); }
+              var clean = didT && prog >= 0.88 && airTime > 0.45;
+              sound.playLand(imp, clean);
+              particles.spawn(pos.x, pos.y, pos.z, clean ? 12 : 6, clean ? 'clean' : 'land');
+              if (imp > 6) triggerShake(imp * 0.032, 0.18);
+              if (didT) stats.tricks += airTrickIds.length;
+              if (airTime > 0.45 && (didT || airTime > 0.72)) {
+                var rb = Math.round(airTime * 190);
+                if (clean) {
+                  var cb = Math.round(rb * 1.45);
+                  pendingPts += cb; comboTimer = COMBO_MAX; showPopup('CLEAN!', '+' + cb, 'clean');
+                } else if (rb > 80) {
+                  pendingPts += rb; comboTimer = COMBO_MAX;
+                }
+              }
+              if (mode === 'skate' && didT) onPlayerLandedSkate(airTrickIds.slice());
+            }
+            airTrickIds = []; airTime = 0;
+          }
+        }
+
+        // Proximidade de rail/wall (destaque visual + dica)
+        var bestR = null, minRD = 2.6;
+        for (var ri = 0; ri < world.rails.length; ri++) {
+          var rl = world.rails[ri], rx = rl.x2 - rl.x1, ry = rl.y2 - rl.y1, rz = rl.z2 - rl.z1;
+          var rt = clamp(((pos.x - rl.x1) * rx + (pos.y - rl.y1) * ry + (pos.z - rl.z1) * rz) / (rx * rx + ry * ry + rz * rz), 0, 1);
+          var rd = Math.hypot(pos.x - (rl.x1 + rx * rt), pos.z - (rl.z1 + rz * rt));
+          if (rd < minRD && Math.abs(pos.y - (rl.y1 + ry * rt)) < 2.2) { minRD = rd; bestR = rl; }
+        }
+        nearRail = !!bestR && minRD < 2.1;
+        setRailHi(bestR);
+
+        nearWall = false;
+        for (var wi = 0; wi < world.wallRides.length; wi++) {
+          var wl = world.wallRides[wi], wlx = wl.x2 - wl.x1, wlz = wl.z2 - wl.z1;
+          var wt = ((pos.x - wl.x1) * wlx + (pos.z - wl.z1) * wlz) / (wlx * wlx + wlz * wlz);
+          if (wt >= -0.05 && wt <= 1.05 && Math.hypot(pos.x - (wl.x1 + wlx * clamp(wt, 0, 1)), pos.z - (wl.z1 + wlz * clamp(wt, 0, 1))) < 2.2) {
+            nearWall = true; break;
+          }
+        }
+
+        if (!isFinite(pos.x) || !isFinite(pos.y) || pos.y < -5) { respawn(false); return; }
+        if (Math.hypot(vel.x, vel.z) > 0.35) {
+          var tgt = Math.atan2(vel.x, vel.z), dfH = tgt - heading;
+          while (dfH > Math.PI) dfH -= Math.PI * 2;
+          while (dfH < -Math.PI) dfH += Math.PI * 2;
+          heading += dfH * Math.min(1, dt * 15);
+        }
+      }
+
+      /* ---- Modo S.K.A.T.E. (1v1 vs KRONOS) ---- */
+      function launchAi(trickDef, specialId, willFail, onDone) {
+        ai.visible = true; ai.mode = 'demo'; ai.timer = 0; ai.dur = 1.65;
+        ai.trick = trickDef; ai.specialId = specialId; ai.willFail = willFail;
+        ai.didPop = false; ai.didFin = false; ai.stumble = 0; ai.onDone = onDone;
+        var ox = clamp(pos.x - 3.4, -14, 16);
+        var oz = pos.z < -2.6 ? -4.35 : clamp(pos.z - 2.2, -4.35, 8.8);
+        ai.pos.set(ox, world.groundH(ox, oz), oz); ai.heading = Math.PI / 2;
+      }
+
+      function schedSkate(sec, fn) { skate.stage = 'round_pause'; skatePauseT = sec; skateNextFn = fn; }
+
+      function beginAiDemo() {
+        var cfg = DIFF_CFG[difficulty];
+        var useSp = cfg.specials && skate.round >= 2 && Math.random() < 0.34;
+        var td = null, ch;
+        if (useSp) {
+          var spList = difficulty === 'legend' ? SPECIAL_CHALLENGES : SPECIAL_CHALLENGES.filter(function (s) { return s.diff <= 2; });
+          ch = spList[Math.floor(Math.random() * spList.length)];
+        } else {
+          var pool = TRICKS.filter(function (t) { return !t.jump && (difficulty === 'easy' || skate.round === 1 ? t.diff <= 2 : true); });
+          td = pool[Math.floor(Math.random() * pool.length)];
+          ch = { id: td.id, name: td.name, arrow: td.arrow, hint: 'Flick ' + td.arrow + ' ou tecla ' + td.keyHint };
+        }
+        skate.stage = 'ai_demo'; skate.targetId = ch.id; skate.targetName = ch.name;
+        skate.arrow = ch.arrow; skate.hint = ch.hint;
+        skate.timer = cfg.turnSec; skate.dur = cfg.turnSec;
+        skate.banner = 'KRONOS VAI MANDAR: ' + ch.name; skate.tone = 'rival';
+        skate.lastTry = false; secondTryUsed = false;
+
+        launchAi(td, td ? null : ch.id, false, function () {
+          skate.stage = 'player_copy'; skate.timer = cfg.turnSec; skate.dur = cfg.turnSec; skateTickSec = -1;
+          skate.banner = 'COPIE: ' + ch.name; skate.tone = 'copy';
+          showPopup('COPIE: ' + ch.name, ch.hint, 'special');
+        });
+      }
+
+      function beginPlayerSet() {
+        var cfg = DIFF_CFG[difficulty];
+        skate.stage = 'player_set'; skate.targetId = null; skate.targetName = 'SUA ESCOLHA!';
+        skate.arrow = '⭐'; skate.hint = 'Acerte um flip, grab, GRIND ou WALL RIDE limpo!';
+        skate.timer = cfg.turnSec; skate.dur = cfg.turnSec; skateTickSec = -1;
+        skate.lastTry = false; skate.banner = 'ATAQUE: MANDE QUALQUER MANOBRA'; skate.tone = 'set';
+        showPopup('VOCÊ ATACA!', 'MANDE SUA MANOBRA', 'clean');
+      }
+
+      function onPlayerLandedSkate(ids) {
+        if (!skate.active) return;
+        if (skate.stage === 'player_copy' && skate.targetId && ids.indexOf(skate.targetId) >= 0) {
+          score += 350;
+          if (score > bestScore) { bestScore = score; store.set(BEST_KEY, String(Math.round(bestScore))); }
+          sound.playLetter(true);
+          particles.spawn(pos.x, pos.y + 0.5, pos.z, 16, 'clean');
+          skate.banner = 'COPIOU ' + skate.targetName + '! VOCÊ ATACA!'; skate.tone = 'good';
+          showPopup('COPIADO! 🔥', '+350 PTS · VOCÊ ATACA', 'clean');
+          schedSkate(1.35, function () { skate.round++; beginPlayerSet(); });
+          return;
+        }
+        if (skate.stage === 'player_set') {
+          var bId = null, bDiff = 0, bName = '', bTd = null, bArrow = '⭐';
+          ids.forEach(function (id) {
+            var td = TRICKS.find(function (t) { return t.id === id && !t.jump; });
+            if (td && td.diff >= bDiff) { bDiff = td.diff; bId = td.id; bName = td.name; bTd = td; bArrow = td.arrow; }
+            var sp = SPECIAL_CHALLENGES.find(function (s) { return s.id === id; });
+            if (sp && sp.diff >= bDiff) { bDiff = sp.diff; bId = sp.id; bName = sp.name; bTd = null; bArrow = sp.arrow; }
+          });
+          if (!bName) return;
+          if (bId === lastSetId) lastSetRepeat++; else { lastSetId = bId; lastSetRepeat = 0; }
+          var cfg = DIFF_CFG[difficulty];
+          var chance = clamp(cfg.aiCopyBase - (bDiff - 1) * cfg.aiFailHard + lastSetRepeat * 0.14, 0.18, 0.94);
+          var aiFail = Math.random() > chance;
+
+          skate.stage = 'ai_copy'; skate.targetId = bId; skate.targetName = bName; skate.arrow = bArrow;
+          skate.banner = 'KRONOS TENTANDO: ' + bName + '...'; skate.tone = 'rival';
+          showPopup('MANDOU ' + bName + '!', 'VEZ DE KRONOS (' + Math.round(chance * 100) + '%)', 'special');
+
+          launchAi(bTd, bTd ? null : bId, aiFail, function () {
+            if (aiFail) {
+              skate.aLetters = Math.min(5, skate.aLetters + 1);
+              var lt = SKATE_LETTERS[skate.aLetters - 1];
+              score += 500;
+              sound.playLetter(true); triggerShake(0.35, 0.25);
+              skate.banner = 'KRONOS ERROU! GANHOU "' + lt + '"!'; skate.tone = 'good';
+              showPopup('KRONOS: ' + lt + '!', '+500 PTS', 'clean');
+              if (skate.aLetters >= 5) {
+                var wb = difficulty === 'legend' ? 5000 : (difficulty === 'pro' ? 3000 : 1500);
+                bankCombo(false); score += wb; skate.winner = 'player';
+                sound.playVictory(true);
+                particles.spawn(pos.x, pos.y + 1.5, pos.z, 38, 'confetti');
+                showPopup('VITÓRIA! 🏆', '+' + fmt(wb) + ' BÔNUS', 'clean');
+                schedSkate(1.75, endSession);
+              } else {
+                schedSkate(1.45, function () { skate.round++; beginPlayerSet(); });
+              }
+            } else {
+              sound.playLand(6, true);
+              skate.banner = 'KRONOS COPIOU ' + bName + '! VEZ DELE'; skate.tone = 'rival';
+              showPopup('KRONOS COPIOU!', 'PREPARE A DEFESA', 'default');
+              schedSkate(1.3, function () { skate.round++; beginAiDemo(); });
+            }
+          });
+        }
+      }
+
+      function updateSkate(dt) {
+        if (!skate.active) return;
+        if (skate.stage === 'round_pause') {
+          skatePauseT -= dt;
+          if (skatePauseT <= 0 && skateNextFn) { var f = skateNextFn; skateNextFn = null; f(); }
+          return;
+        }
+        if (skate.stage === 'player_copy' || skate.stage === 'player_set') {
+          skate.timer -= dt;
+          var cs = Math.ceil(skate.timer);
+          if (cs <= 4 && cs >= 1 && cs !== skateTickSec) { skateTickSec = cs; sound.playTick(cs <= 2); }
+          if (skate.timer <= 0) {
+            skate.timer = 0;
+            if (skate.stage === 'player_copy') {
+              if (skate.pLetters === 4 && !secondTryUsed) {
+                secondTryUsed = true; skate.lastTry = true; skate.timer = 10; skate.dur = 10; skateTickSec = -1;
+                skate.tone = 'bad'; sound.playTick(true);
+                showPopup('ÚLTIMA CHANCE!', 'REGRA DA LETRA "E"', 'special');
+                return;
+              }
+              skate.pLetters = Math.min(5, skate.pLetters + 1);
+              var lt = SKATE_LETTERS[skate.pLetters - 1];
+              sound.playLetter(false); triggerShake(0.32, 0.25);
+              skate.banner = 'TEMPO ESGOTADO! LETRA "' + lt + '"'; skate.tone = 'bad';
+              showPopup('LETRA: ' + lt + '!', 'DEFESA PERDIDA', 'bail');
+              if (skate.pLetters >= 5) {
+                bankCombo(false); skate.winner = 'ai'; sound.playVictory(false);
+                schedSkate(1.6, endSession);
+              } else {
+                schedSkate(1.45, function () { skate.round++; beginAiDemo(); });
+              }
+            } else {
+              skate.banner = 'PASSOU A VEZ! KRONOS ATACA'; skate.tone = 'rival';
+              showPopup('PASSOU A VEZ!', 'KRONOS ATACA', 'default');
+              schedSkate(1.25, function () { skate.round++; beginAiDemo(); });
+            }
+          }
+        }
+      }
+
+      function syncRig(rig, p, hd, spd, dt) {
+        rig.root.position.copy(p); rig.root.rotation.y = hd;
+        rig.clockHand.rotation.z -= dt * (2.6 + spd * 0.85);
+        rig.hourHand.rotation.z -= dt * 0.35;
+        for (var i = 0; i < rig.wheels.length; i++) rig.wheels[i].rotation.x += dt * spd * 2.8;
+        var gh = world.groundH(p.x, p.z), alt = Math.max(0, p.y - gh);
+        rig.shadowRing.position.set(p.x, gh + 0.04, p.z);
+        rig.shadowRing.scale.setScalar(clamp(1 - alt * 0.08, 0.45, 1.15));
+        rig.shadowRing.material.opacity = alt > 0.12 ? clamp(0.62 - alt * 0.06, 0.2, 0.62) : 0.14;
+      }
+
+      function updateAi(dt) {
+        if (!ai.visible) return;
+        if (ai.mode === 'cruise') {
+          ai.angle += dt * 0.55;
+          var cx = Math.sin(ai.angle) * 12 + 3, cz = Math.cos(ai.angle * 0.7) * 3.2 + 2.5;
+          var dx = cx - ai.pos.x, dz = cz - ai.pos.z;
+          ai.pos.x = cx; ai.pos.z = cz;
+          var hp = (elapsed * 0.75) % 1, hop = hp < 0.35 ? Math.sin((hp / 0.35) * Math.PI) * 1.4 : 0;
+          ai.pos.y = world.groundH(cx, cz) + hop;
+          if (Math.hypot(dx, dz) > 0.01) ai.heading = Math.atan2(dx, dz);
+          if (hop > 0.1) { var fp = hp / 0.35; rivalRig.board.rotation.set(0, fp * Math.PI * 2, fp * Math.PI * 2); }
+          else rivalRig.board.rotation.set(0, 0, 0);
+          rivalRig.tilt.rotation.set(0, 0, 0); rivalRig.rider.rotation.set(0, 0, 0);
+          syncRig(rivalRig, ai.pos, ai.heading, 10, dt);
+          return;
+        }
+        if (ai.mode === 'watch') {
+          var tx = clamp(pos.x + 5.5, -18, 22);
+          ai.pos.x += (tx - ai.pos.x) * Math.min(1, dt * 1.1);
+          ai.pos.z += (-4.2 - ai.pos.z) * Math.min(1, dt * 1.1);
+          ai.pos.y = world.groundH(ai.pos.x, ai.pos.z);
+          ai.heading = Math.atan2(pos.x - ai.pos.x, pos.z - ai.pos.z);
+          rivalRig.board.rotation.set(0, 0, 0);
+          rivalRig.tilt.rotation.z *= Math.exp(-8 * dt);
+          if (ai.stumble > 0) { ai.stumble -= dt; rivalRig.rider.rotation.x = Math.sin((1 - Math.max(0, ai.stumble / 0.65)) * Math.PI) * 0.85; }
+          else rivalRig.rider.rotation.x *= Math.exp(-10 * dt);
+          syncRig(rivalRig, ai.pos, ai.heading, 2.5, dt);
+          return;
+        }
+        ai.timer += dt;
+        var p = clamp(ai.timer / ai.dur, 0, 1);
+        ai.pos.x = clamp(ai.pos.x + 5 * dt, CFG.minX + 2, CFG.maxX - 2);
+        var gh = world.groundH(ai.pos.x, ai.pos.z);
+        if (p > 0.22 && p < 0.78) {
+          if (!ai.didPop) { ai.didPop = true; sound.playOllie(ai.specialId === 'wallie'); particles.spawn(ai.pos.x, gh, ai.pos.z, 5, 'dust'); }
+          var ap = (p - 0.22) / 0.56;
+          ai.pos.y = gh + Math.sin(ap * Math.PI) * (ai.specialId === 'grind' ? 0.95 : 1.95);
+          if (ai.trick) {
+            var ff = ai.willFail ? 0.48 : 1, e = 1 - Math.pow(1 - ap, 2);
+            rivalRig.board.rotation.set(ai.trick.ax * e * ff, ai.trick.ay * e * ff, ai.trick.az * e * ff);
+          } else if (ai.specialId === 'grind') {
+            rivalRig.board.rotation.set(0, Math.PI / 2, 0);
+            if (Math.random() < 0.45) particles.spawn(ai.pos.x, ai.pos.y, ai.pos.z, 1, 'grind');
+          } else {
+            rivalRig.tilt.rotation.z = 0.95 * Math.sin(ap * Math.PI);
+            if (Math.random() < 0.4) particles.spawn(ai.pos.x, ai.pos.y + 0.2, ai.pos.z, 1, 'wall');
+          }
+        } else {
+          ai.pos.y = gh; rivalRig.board.rotation.set(0, 0, 0); rivalRig.tilt.rotation.z *= Math.exp(-12 * dt);
+          if (p >= 0.78 && !ai.didFin) {
+            ai.didFin = true;
+            if (ai.willFail) { ai.stumble = 0.75; sound.playBail(); particles.spawn(ai.pos.x, gh + 0.2, ai.pos.z, 14, 'bail'); }
+            else particles.spawn(ai.pos.x, gh, ai.pos.z, 10, 'clean');
+          }
+        }
+        if (ai.stumble > 0) {
+          ai.stumble -= dt; var ks = Math.max(0, ai.stumble / 0.75);
+          rivalRig.rider.rotation.x = Math.sin((1 - ks) * Math.PI) * 0.95;
+          rivalRig.rider.rotation.z = Math.sin((1 - ks) * Math.PI * 2) * 0.45;
+        } else rivalRig.rider.rotation.set(0, 0, 0);
+        syncRig(rivalRig, ai.pos, ai.heading, 9, dt);
+        if (p >= 1) { ai.mode = 'watch'; if (ai.onDone) { var cb = ai.onDone; ai.onDone = null; cb(); } }
+      }
+
+      /* =========================================================================
+         9. CONTROLES (DUPLO JOYSTICK TOUCH + TECLADO) & INTERFACE
+         ========================================================================= */
+      var JOY_MAX = 54, flickArmed = true, flickCD = 0;
+      function makeJoy(isRight) {
+        var el = document.createElement('div');
+        el.className = isRight ? 'joy-base joy-right' : 'joy-base';
+        var knob = document.createElement('div'); knob.className = 'joy-knob'; el.appendChild(knob);
+        var lbls = [];
+        if (isRight) {
+          [['HEEL','right:7px;top:50%;transform:translateY(-50%)'],['TAIL','right:18px;bottom:20px'],
+           ['SHOVE','bottom:6px;left:50%;transform:translateX(-50%)'],['NOSE','left:18px;bottom:20px'],
+           ['KICK','left:7px;top:50%;transform:translateY(-50%)'],['360','left:22px;top:20px'],
+           ['OLLIE','top:6px;left:50%;transform:translateX(-50%)'],['IMP.','right:20px;top:20px']].forEach(function (c) {
+            var s = document.createElement('div'); s.className = 'joy-lbl'; s.textContent = c[0]; s.style.cssText = c[1];
+            el.appendChild(s); lbls.push(s);
+          });
+        }
+        document.body.appendChild(el);
+        return { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0, startT: 0, maxD: 0, el: el, knob: knob, lbls: lbls };
+      }
+      var joyL = makeJoy(false), joyR = makeJoy(true);
+
+      function hideJoys() {
+        [joyL, joyR].forEach(function (j) {
+          j.active = false; j.id = null; j.dx = 0; j.dy = 0;
+          j.el.style.display = 'none'; j.el.classList.remove('joy-grind');
+          j.lbls.forEach(function (l) { l.classList.remove('active'); });
+        });
+        flickArmed = true;
+      }
+
+      viewport.addEventListener('pointerdown', function (e) {
+        if (phase !== 'playing') return;
+        elSpotMenu.classList.add('hidden');
+        sound.unlock();
+        var isLeft = e.clientX < window.innerWidth * 0.5;
+        var j = isLeft ? joyL : joyR;
+        if (j.active) return;
+        j.active = true; j.id = e.pointerId; j.ox = e.clientX; j.oy = e.clientY;
+        j.dx = 0; j.dy = 0; j.maxD = 0; j.startT = performance.now();
+        j.el.style.display = 'block'; j.el.style.left = e.clientX + 'px'; j.el.style.top = e.clientY + 'px';
+        j.knob.style.transform = 'translate(-50%,-50%)';
+        if (isLeft && grind) { grind.lockDx = 0; grind.lockDy = 0; }
+        if (e.cancelable) e.preventDefault();
+      }, { passive: false });
+
+      window.addEventListener('pointermove', function (e) {
+        if (phase !== 'playing') return;
+        [joyL, joyR].forEach(function (j) {
+          if (!j.active || j.id !== e.pointerId) return;
+          var dx = e.clientX - j.ox, dy = e.clientY - j.oy, d = Math.hypot(dx, dy);
+          if (d > j.maxD) j.maxD = d;
+          if (d > JOY_MAX) { dx = (dx / d) * JOY_MAX; dy = (dy / d) * JOY_MAX; }
+          j.dx = dx / JOY_MAX; j.dy = dy / JOY_MAX;
+          j.knob.style.transform = 'translate(-50%,-50%) translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+          if (j === joyR) {
+            var mag = Math.hypot(j.dx, j.dy);
+            j.lbls.forEach(function (l) { l.classList.remove('active'); });
+            if (mag >= 0.24) {
+              var idx = Math.round((((Math.atan2(j.dy, j.dx) * 180) / Math.PI + 360) % 360) / 45) % 8;
+              if (j.lbls[idx]) j.lbls[idx].classList.add('active');
+              if (flickArmed && flickCD <= 0 && mag >= 0.48) {
+                flickArmed = false; flickCD = 0.085; executeTrick(TRICKS[idx]);
+              }
+            } else if (mag < 0.2) flickArmed = true;
+          }
+          if (e.cancelable) e.preventDefault();
+        });
+      }, { passive: false });
+
+      function onPtrEnd(e) {
+        [joyL, joyR].forEach(function (j) {
+          if (!j.active || j.id !== e.pointerId) return;
+          if (j === joyR && phase === 'playing' && performance.now() - j.startT < 210 && j.maxD < 16 && flickArmed && flickCD <= 0) {
+            flickCD = 0.08; executeTrick(TRICKS[6]); // Toque rápido = Ollie/Wallie!
+          }
+          j.active = false; j.id = null; j.dx = 0; j.dy = 0;
+          j.el.style.display = 'none'; j.el.classList.remove('joy-grind');
+          j.lbls.forEach(function (l) { l.classList.remove('active'); });
+          if (j === joyR) flickArmed = true;
+        });
+      }
+      window.addEventListener('pointerup', onPtrEnd);
+      window.addEventListener('pointercancel', onPtrEnd);
+
+      var keys = {};
+      function kAxis(a, b) { return (keys[a] || keys[b]) ? 1 : 0; }
+      function anyMoveKey() {
+        return !!(keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || keys.ShiftLeft || keys.ShiftRight || keys.KeyE);
+      }
+
+      window.addEventListener('keydown', function (e) {
+        var tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (e.code === 'Escape' || e.code === 'KeyP') {
+          if (phase === 'playing' || phase === 'paused') { e.preventDefault(); togglePause(); }
+          return;
+        }
+        if (phase === 'gameover' && e.code === 'KeyR') { e.preventDefault(); startGame(); return; }
+        if (phase !== 'playing') return;
+        sound.unlock();
+        var was = !!keys[e.code]; keys[e.code] = true;
+        if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code) >= 0) e.preventDefault();
+        if (was) return;
+        if (e.code === 'Space') executeTrick(TRICKS[6]);
+        else if (e.code === 'KeyR') respawn(true);
+        else if (e.code === 'KeyC') cycleCamera();
+        else if (e.code === 'KeyM') { sound.toggleMute(); syncAudioButtons(); }
+        else if (e.code === 'KeyT') elSpotMenu.classList.toggle('hidden');
+        else if (e.code === 'Digit1' || e.code === 'KeyL') executeTrick(TRICKS[0]);
+        else if (e.code === 'Digit2' || e.code === 'KeyN') executeTrick(TRICKS[1]);
+        else if (e.code === 'Digit3' || e.code === 'KeyK') executeTrick(TRICKS[2]);
+        else if (e.code === 'Digit4' || e.code === 'KeyO') executeTrick(TRICKS[3]);
+        else if (e.code === 'Digit5' || e.code === 'KeyJ') executeTrick(TRICKS[4]);
+        else if (e.code === 'Digit6' || e.code === 'KeyU') executeTrick(TRICKS[5]);
+        else if (e.code === 'Digit7' || e.code === 'KeyI') executeTrick(TRICKS[7]);
+      });
+      window.addEventListener('keyup', function (e) { keys[e.code] = false; });
+
+      /* ---- Transições de tela ---- */
+      function startGame() {
+        sound.unlock();
+        phase = 'playing'; score = 0; pendingPts = 0; combo = 0; comboTimer = 0; comboLine = [];
+        timeLeft = TIMED_SECONDS; lastTickSec = -1; lastSetId = null; lastSetRepeat = 0;
+        stats = freshStats(); runStartBest = bestScore; camInit = false;
+        prevPLetters = 0; prevALetters = 0;
+        hideJoys();
+        elStart.classList.add('hidden'); elPause.classList.add('hidden');
+        elOver.classList.add('hidden'); elRankModal.classList.add('hidden');
+        elSpotMenu.classList.add('hidden'); elHud.classList.remove('hidden');
+
+        $('timer-box').classList.toggle('hidden', mode !== 'timed');
+        $('free-badge').classList.toggle('hidden', mode !== 'free');
+        $('skate-hud').classList.toggle('hidden', mode !== 'skate');
+
+        respawn(false);
+        if (mode === 'skate') {
+          skate = freshSkate(); skate.active = true;
+          ai.visible = true; rivalRig.root.visible = true; rivalRig.shadowRing.visible = true;
+          renderSkateLetters();
+          beginAiDemo();
+        } else {
+          skate = freshSkate();
+          ai.visible = false; rivalRig.root.visible = false; rivalRig.shadowRing.visible = false;
+          showPopup(mode === 'timed' ? 'VAI! 2:00' : 'MODO LIVRE', mode === 'timed' ? 'MANDE O MAIOR COMBO!' : 'USE 📍 SPOTS P/ TESTAR!', 'special');
+        }
+        updateHudDOM();
+      }
+
+      function togglePause() {
+        if (phase === 'playing') {
+          phase = 'paused'; hideJoys(); sound.silence(); elSpotMenu.classList.add('hidden');
+          $('pause-score').textContent = fmt(score);
+          $('pm-finish-free').classList.toggle('hidden', !(mode === 'free' && score > 0));
+          $('pause-main-view').classList.remove('hidden');
+          $('pause-guide-view').classList.add('hidden');
+          elPause.classList.remove('hidden');
+        } else if (phase === 'paused') {
+          phase = 'playing'; lastTime = performance.now(); elPause.classList.add('hidden');
+        }
+      }
+
+      function returnToTitle() {
+        phase = 'title'; hideJoys(); sound.silence(); skate.active = false;
+        ai.visible = true; ai.mode = 'cruise'; rivalRig.root.visible = true; rivalRig.shadowRing.visible = true;
+        respawn(false);
+        elHud.classList.add('hidden'); elPause.classList.add('hidden'); elOver.classList.add('hidden');
+        $('start-best').textContent = fmt(bestScore);
+        elStart.classList.remove('hidden');
+      }
+
+      function endSession() {
+        phase = 'gameover'; hideJoys(); sound.silence();
+        if (score > bestScore) { bestScore = score; store.set(BEST_KEY, String(Math.round(bestScore))); }
+        var isNew = score > runStartBest && score > 0;
+        $('go-new-best').classList.toggle('hidden', !isNew);
+        var titleEl = $('go-title'), pillEl = $('go-skate-pill');
+        if (mode === 'skate') {
+          var won = skate.winner === 'player';
+          titleEl.textContent = won ? 'VOCÊ VENCEU!' : 'KRONOS VENCEU';
+          titleEl.style.color = won ? '#fde047' : '#fb7185';
+          pillEl.classList.remove('hidden');
+          pillEl.innerHTML = '<span style="color:#38bdf8">VOCÊ: ' + (skate.pLetters ? SKATE_LETTERS.slice(0, skate.pLetters).join('.') : 'LIMPO!') +
+            '</span><span style="color:#64748b">·</span><span style="color:#fb7185">KRONOS: ' + (skate.aLetters ? SKATE_LETTERS.slice(0, skate.aLetters).join('.') : 'LIMPO!') +
+            '</span><span style="color:#64748b">·</span><span style="color:#fde047">' + DIFF_CFG[difficulty].label + '</span>';
+        } else {
+          titleEl.textContent = mode === 'timed' ? 'TEMPO ESGOTADO!' : 'SESSÃO FINALIZADA';
+          titleEl.style.color = '#38bdf8';
+          pillEl.classList.add('hidden');
+        }
+        $('go-score').textContent = fmt(score);
+        $('st-combo').textContent = '×' + Math.max(1, stats.bestCombo);
+        $('st-tricks').textContent = String(stats.tricks);
+        $('st-grind').textContent = stats.maxGrind.toFixed(1) + 's';
+        $('st-walls').textContent = String(stats.walls);
+
+        var form = $('go-save-form'), inp = $('go-name-input'), btn = $('go-save-btn');
+        form.classList.toggle('hidden', score <= 0);
+        inp.value = store.get(NAME_KEY) || 'ZYRO'; inp.disabled = false;
+        btn.disabled = false; btn.textContent = 'SALVAR'; btn.className = 'save-btn';
+
+        renderRankList($('go-rank-list'), 6);
+        elHud.classList.add('hidden'); elPause.classList.add('hidden'); elOver.classList.remove('hidden');
+      }
+
+      function cycleCamera() {
+        var order = ['dynamic', 'wide', 'close'];
+        var names = { dynamic: 'DINÂMICA', wide: 'AMPLA', close: 'PRÓXIMA' };
+        camMode = order[(order.indexOf(camMode) + 1) % 3];
+        $('pm-cam').textContent = '📷 ' + names[camMode];
+        showPopup('CÂMERA ' + names[camMode], null, 'default');
+      }
+
+      /* ---- Listeners dos botões da UI ---- */
+      $('start-best').textContent = fmt(bestScore);
+      document.querySelectorAll('#mode-selector .mode-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          mode = b.dataset.mode;
+          document.querySelectorAll('#mode-selector .mode-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+          $('diff-selector').classList.toggle('hidden', mode !== 'skate');
+        });
+      });
+      document.querySelectorAll('#diff-selector .diff-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          difficulty = b.dataset.diff;
+          document.querySelectorAll('#diff-selector .diff-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+        });
+      });
+      $('start-play-btn').addEventListener('click', startGame);
+      $('start-audio-btn').addEventListener('click', function () { sound.toggleMute(); syncAudioButtons(); });
+      $('start-rank-btn').addEventListener('click', function () { renderRankList($('rank-modal-list'), 10); elRankModal.classList.remove('hidden'); });
+      $('rank-close').addEventListener('click', function () { elRankModal.classList.add('hidden'); });
+      elRankModal.addEventListener('click', function (e) { if (e.target === elRankModal) elRankModal.classList.add('hidden'); });
+      $('rank-reset-demo').addEventListener('click', function () {
+        highScores = resetDemoScores();
+        bestScore = highScores[0].score;
+        $('start-best').textContent = fmt(bestScore);
+        renderRankList($('rank-modal-list'), 10);
+      });
+
+      $('spot-btn').addEventListener('click', function (e) { e.stopPropagation(); elSpotMenu.classList.toggle('hidden'); });
+      document.querySelectorAll('.spot-item').forEach(function (b) {
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var sp = DEMO_SPOTS[b.dataset.spot];
+          if (sp) teleportTo(sp.x, sp.z, sp.heading, sp.label, sp.sub);
+          elSpotMenu.classList.add('hidden');
+        });
+      });
+      $('cam-btn').addEventListener('click', cycleCamera);
+      $('reset-btn').addEventListener('click', function () { respawn(true); });
+      $('audio-btn').addEventListener('click', function () { sound.toggleMute(); syncAudioButtons(); });
+      $('pause-btn').addEventListener('click', togglePause);
+
+      $('pm-resume').addEventListener('click', togglePause);
+      $('pm-restart').addEventListener('click', startGame);
+      $('pm-finish-free').addEventListener('click', function () { bankCombo(false); endSession(); });
+      $('pm-audio').addEventListener('click', function () { sound.toggleMute(); syncAudioButtons(); });
+      $('pm-cam').addEventListener('click', cycleCamera);
+      $('pm-guide').addEventListener('click', function () { $('pause-main-view').classList.add('hidden'); $('pause-guide-view').classList.remove('hidden'); });
+      $('pm-guide-back').addEventListener('click', function () { $('pause-guide-view').classList.add('hidden'); $('pause-main-view').classList.remove('hidden'); });
+      $('pm-title').addEventListener('click', returnToTitle);
+
+      $('go-save-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var btn = $('go-save-btn');
+        if (btn.disabled) return;
+        var badge = mode === 'skate' ? DIFF_CFG[difficulty].label : (mode === 'timed' ? '2:00' : '∞');
+        highScores = saveHighScore({ name: $('go-name-input').value, score: score, mode: mode, bestCombo: Math.max(1, stats.bestCombo), badge: badge });
+        $('go-name-input').disabled = true; btn.disabled = true; btn.textContent = '✓ SALVO'; btn.className = 'save-btn saved';
+        renderRankList($('go-rank-list'), 6);
+      });
+      $('go-menu').addEventListener('click', returnToTitle);
+      $('go-replay').addEventListener('click', startGame);
+
+      /* ---- Atualização do HUD DOM ---- */
+      function renderSkateLetters() {
+        $('skate-p-letters').innerHTML = SKATE_LETTERS.map(function (ch, i) {
+          var hit = i < skate.pLetters;
+          var st = hit && i >= prevPLetters ? ' stamp' : '';
+          return '<span class="letter-chip' + (hit ? ' hit-p' : '') + st + '">' + ch + '</span>';
+        }).join('');
+        $('skate-a-letters').innerHTML = SKATE_LETTERS.map(function (ch, i) {
+          var hit = i < skate.aLetters;
+          var st = hit && i >= prevALetters ? ' stamp' : '';
+          return '<span class="letter-chip' + (hit ? ' hit-a' : '') + st + '">' + ch + '</span>';
+        }).join('');
+        prevPLetters = skate.pLetters; prevALetters = skate.aLetters;
+      }
+
+      function updateHudDOM() {
+        $('hud-score').textContent = fmt(score);
+        $('hud-best').textContent = 'BEST ' + fmt(Math.max(bestScore, score));
+
+        var showC = pendingPts > 0 && combo > 0;
+        $('combo-box').classList.toggle('hidden', !showC);
+        if (showC) {
+          $('combo-pts').textContent = fmt(pendingPts);
+          $('combo-mult').textContent = '×' + combo;
+          $('combo-line').textContent = comboLine.join(' + ');
+          $('combo-bar').style.width = Math.round(clamp(comboTimer / COMBO_MAX, 0, 1) * 100) + '%';
+        }
+
+        if (mode === 'timed') {
+          var s = Math.max(0, Math.ceil(timeLeft));
+          var tb = $('timer-box');
+          tb.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+          tb.classList.toggle('urgent', timeLeft <= 15);
+        }
+
+        if (mode === 'skate' && skate.active) {
+          if (skate.pLetters !== prevPLetters || skate.aLetters !== prevALetters) renderSkateLetters();
+          var card = $('skate-card');
+          var isTurn = skate.stage === 'player_copy' || skate.stage === 'player_set';
+          var urg = isTurn && skate.timer <= 4;
+          card.className = 'glass tone-' + (urg ? 'bad' : skate.tone);
+          $('skate-target-arrow').textContent = skate.arrow;
+          $('skate-target-text').textContent = skate.stage === 'player_copy'
+            ? ('COPIE: ' + skate.targetName)
+            : (skate.stage === 'player_set' ? 'ATAQUE: MANDE QUALQUER MANOBRA' : skate.banner);
+          var secEl = $('skate-turn-sec');
+          secEl.classList.toggle('hidden', !isTurn);
+          if (isTurn) { secEl.textContent = Math.ceil(skate.timer) + 's'; secEl.classList.toggle('urgent', urg); }
+          $('skate-hint-text').classList.toggle('hidden', !isTurn);
+          $('skate-bar-wrap').classList.toggle('hidden', !isTurn);
+          if (isTurn) {
+            $('skate-hint-text').textContent = (skate.lastTry ? '⚠️ ÚLTIMA CHANCE (LETRA E) · ' : '') + skate.hint;
+            var sb = $('skate-bar');
+            sb.style.width = Math.round(clamp(skate.timer / skate.dur, 0, 1) * 100) + '%';
+            sb.style.background = urg ? '#fb7185' : (skate.stage === 'player_set' ? '#34d399' : '#38bdf8');
+          }
+        }
+
+        // Grind manual SVG gauge
+        $('grind-gauge').classList.toggle('hidden', !grind);
+        if (grind) {
+          var deg = clamp(grind.balance, -1, 1) * 68;
+          var sweet = Math.abs(grind.balance) < 0.28, danger = Math.abs(grind.balance) > 0.72;
+          $('grind-needle').setAttribute('transform', 'translate(100,92) rotate(' + deg.toFixed(1) + ')');
+          $('grind-needle-line').setAttribute('stroke', danger ? '#fb7185' : (sweet ? '#fde047' : '#ffffff'));
+          $('grind-needle-dot').setAttribute('fill', danger ? '#ef4444' : (sweet ? '#facc15' : '#38bdf8'));
+          $('grind-title').classList.toggle('releasing', !grind.holding);
+          $('grind-lock-icon').textContent = grind.holding ? '🔒' : '🔓';
+          $('grind-type-txt').textContent = grind.holding ? grind.type : 'SOLTANDO... SEGURE!';
+          $('grind-sweet').classList.toggle('hidden', !(sweet && grind.holding));
+          var hb = $('grind-hold-bar');
+          hb.style.width = Math.round(clamp(grind.holdGrace / 0.36, 0, 1) * 100) + '%';
+          hb.style.background = grind.holding ? '#facc15' : '#f43f5e';
+        }
+
+        // Wall Ride bar
+        $('wall-gauge').classList.toggle('hidden', !(wallRide && !grind));
+        if (wallRide) {
+          $('wall-bar').style.width = Math.round(clamp(1 - wallRide.dur / wallRide.maxDur, 0, 1) * 100) + '%';
+        }
+
+        // Proximidade
+        var ph = $('proximity-hint');
+        if (!grind && !wallRide && (nearRail || nearWall)) {
+          ph.classList.remove('hidden');
+          ph.textContent = nearRail ? '⚡ PULE + SEGURE NO CORRIMÃO = GRIND MANUAL' : '🧱 VELOCIDADE + PULO NA PAREDE = WALL RIDE';
+        } else ph.classList.add('hidden');
+
+        // Velocímetro
+        var hSpd = grind ? Math.abs(grind.speed) : (wallRide ? wallRide.speed : Math.hypot(vel.x, vel.z));
+        $('speed-num').textContent = String(Math.round(hSpd * 2.1));
+        $('speed-bar').style.width = Math.round(clamp(hSpd / CFG.maxSpeed, 0, 1) * 100) + '%';
+      }
+
+      /* ---- Visual do jogador & Câmera ---- */
+      function updateVisual(dt) {
+        var sp = grind ? Math.abs(grind.speed) : (wallRide ? wallRide.speed : Math.hypot(vel.x, vel.z));
+        visualWallTilt += ((wallRide ? wallRide.rollSign * 1.06 : 0) - visualWallTilt) * Math.min(1, dt * 16);
+        playerRig.tilt.rotation.z = visualWallTilt;
+        playerRig.tilt.rotation.x = grind ? -Math.atan(grind.dirY) * (grind.speed >= 0 ? 1 : -1) : slopePitch;
+
+        if (trickAnim.active) {
+          trickAnim.t += dt;
+          var p = trickAnim.t / trickAnim.dur;
+          if (p >= 1) { trickAnim.active = false; playerRig.board.rotation.set(0, 0, 0); }
+          else { var e = 1 - Math.pow(1 - p, 2); playerRig.board.rotation.set(trickAnim.ax * e, trickAnim.ay * e, trickAnim.az * e); }
+        } else if (grind) {
+          var ty = grind.type === 'BOARDSLIDE' ? Math.PI / 2 : 0;
+          var tx = grind.type === '5-0 GRIND' ? -0.34 : 0;
+          playerRig.board.rotation.y += (ty - playerRig.board.rotation.y) * Math.min(1, dt * 18);
+          playerRig.board.rotation.x += (tx - playerRig.board.rotation.x) * Math.min(1, dt * 18);
+          playerRig.board.rotation.z = -grind.balance * 0.42;
+        } else {
+          var damp = Math.exp(-15 * dt);
+          playerRig.board.rotation.x *= damp; playerRig.board.rotation.y *= damp; playerRig.board.rotation.z *= damp;
+        }
+
+        var lean = grind ? -grind.balance * 0.62 : (joyL.active ? clamp(-joyL.dx * 0.28, -0.32, 0.32) : -(kAxis('KeyD','ArrowRight') - kAxis('KeyA','ArrowLeft')) * 0.22);
+        playerRig.rider.rotation.z += (lean - playerRig.rider.rotation.z) * Math.min(1, dt * 13);
+
+        if (grind) {
+          playerRig.armL.rotation.z = 0.55 + grind.balance * 0.65;
+          playerRig.armR.rotation.z = -0.55 + grind.balance * 0.65;
+        } else if (wallRide) {
+          playerRig.armL.rotation.z = 0.7; playerRig.armR.rotation.z = -0.7;
+        } else if (!grounded) {
+          playerRig.armL.rotation.z = trickAnim.active && trickAnim.grab ? -0.75 : 0.42;
+          playerRig.armR.rotation.z = trickAnim.active && trickAnim.grab ? -0.65 : -0.42;
+        } else {
+          var sw = Math.sin(elapsed * 8) * Math.min(sp / 18, 1) * 0.14;
+          playerRig.armL.rotation.z += (sw - playerRig.armL.rotation.z) * Math.min(1, dt * 10);
+          playerRig.armR.rotation.z += (-sw - playerRig.armR.rotation.z) * Math.min(1, dt * 10);
+        }
+
+        landSquash *= Math.exp(-12 * dt);
+        if (stumble > 0) {
+          stumble -= dt; var ks = Math.max(0, stumble / 0.58);
+          playerRig.rider.rotation.x = Math.sin((1 - ks) * Math.PI) * 0.72;
+          playerRig.rider.position.y = -Math.sin((1 - ks) * Math.PI) * 0.15;
+        } else {
+          playerRig.rider.rotation.x *= Math.exp(-14 * dt);
+          var tyR = (!grounded && !grind && !wallRide ? 0.16 : 0) - landSquash;
+          playerRig.rider.position.y += (tyR - playerRig.rider.position.y) * Math.min(1, dt * 14);
+        }
+        syncRig(playerRig, pos, heading, sp, dt);
+      }
+
+      function updateCam(dt) {
+        if (phase === 'title') {
+          var ang = elapsed * 0.18 + 0.5;
+          camera.position.set(4 + Math.sin(ang) * 26, 12.5 + Math.sin(elapsed * 0.35) * 1.4, 2.5 + Math.abs(Math.cos(ang)) * 16 + 9);
+          camera.lookAt(4, 1.8, 0.5);
+          sun.position.set(-18, 46, 26); sun.target.position.set(4, 0, 2);
+          return;
+        }
+        var asp = Math.max(0.48, camera.aspect || 1);
+        var aScale = asp < 1 ? clamp(1.16 / asp, 1.05, 1.8) : clamp(1.25 / asp, 0.86, 1.4);
+        var mMult = camMode === 'wide' ? 1.28 : (camMode === 'close' ? 0.78 : 1);
+        var airZ = grounded ? 0 : Math.min(0.65, airTime * 0.34);
+        var offY = 8.9 * aScale * mMult * (1 + airZ * 0.16);
+        var offZ = 12.6 * aScale * mMult * (1 + airZ * 0.24);
+
+        var fx = pos.x + vel.x * 0.14, fy = pos.y, fz = pos.z + vel.z * 0.14;
+        if (mode === 'skate' && (skate.stage === 'ai_demo' || skate.stage === 'ai_copy')) {
+          fx = pos.x * 0.3 + ai.pos.x * 0.7; fy = Math.max(pos.y, ai.pos.y * 0.85); fz = pos.z * 0.3 + ai.pos.z * 0.7;
+        }
+        camTarget.set(fx, fy * 0.5 + offY, fz + offZ);
+        if (!camInit) { camera.position.copy(camTarget); camInit = true; }
+        else camera.position.lerp(camTarget, 1 - Math.exp(-9.5 * dt));
+
+        camLook.set(fx + vel.x * 0.1, fy * 0.65 + 1.1, fz + vel.z * 0.1);
+        camera.lookAt(camLook);
+
+        var hSpd = grind ? Math.abs(grind.speed) : (wallRide ? wallRide.speed : Math.hypot(vel.x, vel.z));
+        var tFov = 53 + clamp((hSpd - 6) * 0.65, 0, 8);
+        if (Math.abs(camera.fov - tFov) > 0.05) { camera.fov += (tFov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
+
+        camRoll += ((wallRide ? wallRide.rollSign * 0.085 : 0) - camRoll) * Math.min(1, dt * 8);
+        if (Math.abs(camRoll) > 0.001) camera.rotateZ(camRoll);
+
+        if (shake.time > 0) {
+          shake.time -= dt;
+          var a = shake.amt * Math.max(0, shake.time / shake.dur) * 0.65;
+          camera.position.x += (Math.random() - 0.5) * a;
+          camera.position.y += (Math.random() - 0.5) * a;
+          camera.position.z += (Math.random() - 0.5) * a;
+          if (shake.time <= 0) shake.amt = 0;
+        }
+        sun.position.set(pos.x - 22, 46, pos.z + 26);
+        sun.target.position.set(pos.x, 0, pos.z);
+      }
+
+      /* =========================================================================
+         10. LOOP PRINCIPAL 60FPS & REDIMENSIONAMENTO
+         ========================================================================= */
+      var hudAcc = 0;
+      function loop(now) {
+        requestAnimationFrame(loop);
+        var dt = (now - lastTime) / 1000;
+        lastTime = now;
+        if (!(dt > 0) || !isFinite(dt)) dt = 0.016;
+        if (dt > 0.05) dt = 0.05;
+
+        if (phase === 'paused') { renderer.render(scene, camera); return; }
+        elapsed += dt;
+        world.updateEnv(dt, elapsed);
+
+        if (phase === 'title') {
+          updateAi(dt); updateVisual(dt); particles.update(dt); updateCam(dt);
+          renderer.render(scene, camera);
+          return;
+        }
+        if (phase === 'gameover') {
+          particles.update(dt); updateVisual(dt); renderer.render(scene, camera);
+          return;
+        }
+
+        if (flickCD > 0) flickCD -= dt;
+        if (mode === 'timed') {
+          timeLeft -= dt;
+          var sec = Math.ceil(timeLeft);
+          if (sec <= 10 && sec >= 1 && sec !== lastTickSec) { lastTickSec = sec; sound.playTick(sec <= 3); }
+          if (timeLeft <= 0) {
+            timeLeft = 0; bankCombo(false); sound.playVictory(true);
+            particles.spawn(pos.x, pos.y + 1.5, pos.z, 26, 'confetti');
+            endSession(); return;
+          }
+        }
+        if (comboTimer > 0 && grounded && !grind && !wallRide) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) bankCombo(true);
+        }
+
+        updatePlayer(dt);
+        updateVisual(dt);
+        if (mode === 'skate') { updateSkate(dt); updateAi(dt); }
+        particles.update(dt);
+        updateCam(dt);
+
+        var spNow = grind ? Math.abs(grind.speed) : (wallRide ? wallRide.speed : Math.hypot(vel.x, vel.z));
+        sound.updateContinuous(spNow, grounded, !!grind, !!wallRide, world.surfaceAt(pos.x, pos.z));
+
+        hudAcc += dt;
+        if (hudAcc >= (grind || wallRide ? 0.016 : 0.04)) { hudAcc = 0; updateHudDOM(); }
+
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(loop);
+
+      function onResize() {
+        var nw = Math.max(1, window.innerWidth), nh = Math.max(1, window.innerHeight);
+        camera.aspect = nw / nh; camera.updateProjectionMatrix(); renderer.setSize(nw, nh);
+      }
+      window.addEventListener('resize', onResize);
+      window.addEventListener('orientationchange', function () { setTimeout(onResize, 120); });
+    }
+
+    /* =========================================================================
+       CARREGADOR DO THREE.JS COM FALLBACK AUTOMÁTICO (3 CDNs)
+       ========================================================================= */
+    (function loadThree() {
+      var cdns = [
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+        'https://unpkg.com/three@0.128.0/build/three.min.js'
+      ];
+      var i = 0;
+      function tryStart() {
+        if (typeof window.THREE === 'undefined') { next(); return; }
+        try { boot(); } catch (err) { console.error(err); showErr('Erro ao iniciar 3D: ' + (err.message || err)); }
+      }
+      function next() {
+        if (i >= cdns.length) { showErr('Não foi possível carregar Three.js (verifique sua conexão com a internet).'); return; }
+        var s = document.createElement('script');
+        s.src = cdns[i++]; s.async = false;
+        s.onload = tryStart; s.onerror = next;
+        document.head.appendChild(s);
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', next);
+      else next();
+    })();
+
+  })();
+  </script>
+</body>
+</html>

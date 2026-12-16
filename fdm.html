@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b120c">
+<meta name="description" content="Conheça Operação: Fora do Mapa. Um jogo 3D de sobrevivência em dupla: explore o território, encontre sua parceira, construa um abrigo e alcance a extração.">
+<title>Operação: Fora do Mapa — Guia do Sobrevivente</title>
+<style>
+:root{--bg:#0b120c;--panel:#111d13;--panel2:#17251a;--line:#2b472c;--green:#8bdc62;--gold:#ffd16b;--text:#edf5e9;--muted:#a9b9a4;--red:#ef806d;--max:1120px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}a{color:inherit}button{font:inherit}.wrap{width:min(var(--max),calc(100% - 36px));margin:auto}
+header{min-height:92vh;display:flex;align-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 70% 25%,#28472a 0,transparent 42%),linear-gradient(145deg,#142718,#080e09 68%);border-bottom:1px solid var(--line)}
+header:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,12,7,.95),rgba(6,12,7,.55)),repeating-linear-gradient(120deg,transparent 0 70px,rgba(139,220,98,.035) 71px 72px);pointer-events:none}
+.hero{position:relative;padding:80px 0;max-width:780px}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase}
+h1{font-size:clamp(42px,8vw,88px);line-height:.94;letter-spacing:-3px;margin:18px 0;color:var(--gold);max-width:850px}
+.lead{font-size:clamp(17px,2.4vw,22px);color:#d6e4d1;max-width:680px}.hero-meta{display:flex;flex-wrap:wrap;gap:9px;margin:28px 0}.pill{border:1px solid #54734c;background:#142318;border-radius:99px;padding:6px 12px;color:#d8ebd0;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:14px 22px;border-radius:12px;font-weight:850;transition:.2s}.btn.primary{background:linear-gradient(#a4e77d,#65b747);color:#0b1808;box-shadow:0 5px 0 #386a2b}.btn.secondary{border:1px solid #62815a;background:#142218;color:var(--text)}.btn:hover{transform:translateY(-2px)}
+section{padding:76px 0;border-bottom:1px solid rgba(75,110,68,.28)}.section-kicker{color:var(--green);font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase}h2{font-size:clamp(28px,4.5vw,46px);line-height:1.08;letter-spacing:-1px;margin:10px 0 16px}h3{font-size:19px;margin:0 0 8px;color:var(--gold)}p{margin:0 0 14px;color:#c7d4c2}.intro{max-width:760px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}.grid.two{grid-template-columns:repeat(2,1fr)}.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}.icon{font-size:28px;margin-bottom:9px}.card p{font-size:14px;margin:0;color:var(--muted)}.number{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#29442a;color:var(--green);font-weight:900;margin-bottom:12px}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:26px}.step{display:flex;gap:14px;background:#101b12;border:1px solid var(--line);border-radius:14px;padding:17px}.step .number{flex:0 0 30px}.step p{font-size:14px;margin:0}
+.notice{border-left:4px solid var(--gold);background:#1b2115;padding:16px 18px;border-radius:0 12px 12px 0;color:#e8dfc4;margin:24px 0}.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-top:20px}table{width:100%;border-collapse:collapse;min-width:520px;background:#101a11}th,td{text-align:left;padding:13px 15px;border-bottom:1px solid #263b27;font-size:14px}th{color:var(--gold);background:#18261a}td{color:#c9d6c4}tr:last-child td{border-bottom:0}
+.meter{height:7px;background:#253728;border-radius:9px;overflow:hidden;margin-top:8px}.meter span{display:block;height:100%;background:linear-gradient(90deg,#4c9b39,#a4e77d)}
+.resource{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #263b27}.resource:last-child{border:0}.resource b{min-width:110px;color:#f1e7c9}.resource span{font-size:14px;color:var(--muted)}
+details{background:#111d13;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin:10px 0}summary{font-weight:800;color:var(--gold);cursor:pointer}details p{margin:12px 0 0;font-size:14px}
+footer{padding:44px 0 60px;text-align:center;background:#080e09}footer p{font-size:13px;color:#91a18c}.footer-title{font-weight:900;color:var(--gold);letter-spacing:2px}
+.toplink{position:fixed;right:16px;bottom:16px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;text-decoration:none;background:#8bdc62;color:#0b1808;font-weight:900;box-shadow:0 4px 16px #0008}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}.hero{padding:65px 0}header{min-height:88vh}section{padding:58px 0}}
+@media(max-width:520px){.wrap{width:min(100% - 28px,var(--max))}.grid,.grid.two{grid-template-columns:1fr}.actions .btn{width:100%}h1{letter-spacing:-2px}.card{padding:17px}}
+</style>
+</head>
+<body>
+<header id="top">
+ <div class="wrap"><div class="hero">
+  <div class="eyebrow">Um reality de sobrevivência em formato de jogo</div>
+  <h1>OPERAÇÃO:<br>FORA DO MAPA</h1>
+  <p class="lead">Dois participantes. Um território desconhecido. Recursos limitados, decisões difíceis e um relógio que não para. Você consegue transformar uma dupla de desconhecidos em uma equipe capaz de sobreviver e encontrar a saída?</p>
+  <div class="hero-meta"><span class="pill">🌲 Sobrevivência 3D</span><span class="pill">🤝 Dupla com parceira controlada por IA</span><span class="pill">📱 Controles para celular</span><span class="pill">🗓️ 7, 14 ou 21 dias</span></div>
+  <div class="actions"><a class="btn primary" href="https://guilabriolag.github.io/Zyro/foradomapa.html" target="_blank" rel="noopener">▶ Jogar agora</a><a class="btn secondary" href="#tutorial">Aprender a jogar</a></div>
+ </div></div>
+</header>
+<main>
+<section>
+ <div class="wrap">
+  <div class="section-kicker">A proposta</div><h2>Não basta permanecer vivo.<br>É preciso trabalhar em dupla.</h2>
+  <div class="intro"><p>Em <strong>Operação: Fora do Mapa</strong>, você assume o controle do Participante A. O Participante B é uma parceira controlada pelo jogo, com atributos, necessidades, comportamento, comentários e capacidade de ajudar nas tarefas. Os dois começam separados e precisam se encontrar dentro do território.</p><p>Depois do encontro, a dupla deve administrar água, alimentação, energia, temperatura, sanidade e saúde. Enquanto isso, explora o ambiente, coleta materiais, fabrica ferramentas, constrói um abrigo, mantém o fogo e investiga pistas que podem revelar uma rota de extração.</p></div>
+  <div class="grid">
+   <article class="card"><div class="icon">🎬</div><h3>Apresentação de episódio</h3><p>Abertura com território sorteado, desafio, duração e dossiê dos dois participantes.</p></article>
+   <article class="card"><div class="icon">🧭</div><h3>Territórios diferentes</h3><p>Biomas alteram clima, relevo, recursos, perigos, água e eventos ambientais.</p></article>
+   <article class="card"><div class="icon">🤝</div><h3>Cooperação dinâmica</h3><p>A parceira acompanha, coleta, procura pistas, cuida das próprias necessidades e pode acelerar construções.</p></article>
+  </div>
+ </div>
+</section>
+<section id="tutorial">
+ <div class="wrap">
+  <div class="section-kicker">Tutorial completo</div><h2>Como jogar: do primeiro passo à extração</h2>
+  <p class="intro">Siga esta sequência como um plano de campo. Nem tudo precisa acontecer nessa ordem exata, mas ela ajuda a evitar que a primeira noite surpreenda a dupla sem preparo.</p>
+  <div class="steps">
+   <article class="step"><div class="number">1</div><div><h3>Monte os perfis</h3><p>Distribua 12 pontos entre Resistência, Percepção, Prática e Foco para cada participante. Cada atributo começa com valores entre 1 e 6. A característica dominante também influencia a profissão e a apresentação do dossiê.</p></div></article>
+   <article class="step"><div class="number">2</div><div><h3>Escolha a duração</h3><p>Selecione uma temporada de 7 dias (Curto), 14 dias (Médio) ou 21 dias (Temporada). O objetivo principal continua sendo sobreviver, preparar a dupla e alcançar a rota de saída.</p></div></article>
+   <article class="step"><div class="number">3</div><div><h3>Conheça o território</h3><p>Toque em <strong>Sortear território</strong>. A abertura apresenta o bioma, a chuva, a temperatura, o relevo e os perigos. Leia o desafio e os dossiês antes de entrar. Você pode avançar tela por tela ou pular a abertura.</p></div></article>
+   <article class="step"><div class="number">4</div><div><h3>Encontre sua parceira</h3><p>Você controla o Participante A. A parceira começa em outro ponto, a sudoeste, e ainda não está reunida com você. Explore o entorno e aproxime-se dela. O encontro aumenta a confiança e libera a cooperação.</p></div></article>
+   <article class="step"><div class="number">5</div><div><h3>Garanta água e recursos</h3><p>Procure a margem de água para beber e colete madeira, fibra, pedra, folhas, resina e frutas. Aproxime-se de um recurso até aparecer a indicação na tela e toque no botão <strong>A</strong> para executar a ação.</p></div></article>
+   <article class="step"><div class="number">6</div><div><h3>Construa o abrigo</h3><p>Abra o acampamento quando estiver perto do ponto marcado. Construa as três etapas: Estrutura, Cobertura e Isolamento. O abrigo reduz os efeitos do frio e da chuva. A parceira pode ajudar se estiver próxima, saudável, descansada e com confiança suficiente.</p></div></article>
+   <article class="step"><div class="number">7</div><div><h3>Acenda e mantenha o fogo</h3><p>Abra <strong>Crafting</strong>, escolha Fogueira, posicione o projeto em um local válido e confirme com A. A fogueira aquece quem estiver perto, mas consome combustível com o passar das horas. No acampamento, use madeira para alimentá-la.</p></div></article>
+   <article class="step"><div class="number">8</div><div><h3>Investigue as pistas</h3><p>Explore os pontos de interesse e investigue os sinais encontrados no território. A partir do segundo dia, duas pistas encontradas revelam a rota de saída ao norte. Siga o sinal até o ponto de extração.</p></div></article>
+  </div>
+  <div class="notice"><strong>Prioridade da primeira tarde:</strong> encontrar a parceira, reconhecer a água, juntar materiais para o abrigo e preparar o fogo antes que a noite avance. O jogo acelera o tempo em relação ao relógio real.</div>
+ </div>
+</section>
+<section>
+ <div class="wrap">
+  <div class="section-kicker">Controles</div><h2>Como interagir com o mundo</h2>
+  <div class="grid two">
+   <article class="card"><div class="icon">🕹️</div><h3>No celular</h3><p><strong>Joystick esquerdo:</strong> movimenta o personagem.<br><strong>Arrastar a tela:</strong> gira a câmera.<br><strong>Botão A:</strong> interage com recursos, água, pistas, projetos e pessoas.<br><strong>Comer:</strong> consome uma fruta do inventário.<br><strong>Crafting:</strong> abre a lista de projetos.<br><strong>Cancelar:</strong> cancela o posicionamento de um projeto.</p></article>
+   <article class="card"><div class="icon">⌨️</div><h3>No computador</h3><p><strong>W A S D:</strong> movimentação.<br><strong>Mouse / arrastar:</strong> orientação da câmera.<br><strong>E ou Espaço:</strong> interagir.<br><strong>F:</strong> comer quando disponível.<br><strong>C:</strong> abrir o acampamento quando estiver próximo.<br><strong>Esc:</strong> fechar o menu do acampamento.</p></article>
+  </div>
+  <p class="intro" style="margin-top:18px">O botão de interação muda conforme o que está perto de você. A indicação aparece na tela: coletar, beber, investigar, adicionar recursos, falar com a parceira ou abrir o acampamento. Algumas ações levam tempo e exibem uma barra de progresso. Durante uma ação, você não consegue se movimentar livremente.</p>
+ </div>
+</section>
+<section>
+ <div class="wrap">
+  <div class="section-kicker">Atributos e necessidades</div><h2>O que mantém a dupla de pé</h2>
+  <div class="grid">
+   <article class="card"><h3>💪 Resistência</h3><p>Reduz a velocidade com que a sede diminui. Ajuda a suportar jornadas longas e a administrar o desgaste.</p><div class="meter"><span style="width:82%"></span></div></article>
+   <article class="card"><h3>👁️ Percepção</h3><p>Amplia o alcance de interação com recursos e pistas. O bioma ou a sanidade baixa podem reduzir sua eficácia.</p><div class="meter"><span style="width:70%"></span></div></article>
+   <article class="card"><h3>🛠️ Prática</h3><p>Aumenta o rendimento de coleta e representa a habilidade de transformar materiais em soluções.</p><div class="meter"><span style="width:88%"></span></div></article>
+   <article class="card"><h3>🧠 Foco</h3><p>Reduz o desgaste de sanidade causado por noite, chuva e isolamento.</p><div class="meter"><span style="width:76%"></span></div></article>
+   <article class="card"><h3>💧 Hidratação</h3><p>Diminui com o tempo. Aproxime-se da água e interaja para beber. A sede crítica prejudica a saúde.</p></article>
+   <article class="card"><h3>🍖 Nutrição</h3><p>Frutas podem ser consumidas pelo botão Comer. A fome muito baixa começa a comprometer a saúde.</p></article>
+   <article class="card"><h3>⚡ Energia</h3><p>Cai com esforço e movimento. Descansar recupera energia; dormir acelera a passagem do tempo.</p></article>
+   <article class="card"><h3>🌡️ Temperatura</h3><p>Chuva, noite e bioma influenciam a temperatura. Abrigo e fogueira ajudam a manter o corpo aquecido.</p></article>
+   <article class="card"><h3>🧠 Sanidade e ❤️ saúde</h3><p>A sanidade sofre com isolamento e condições adversas. A saúde é a condição crítica: se chegar a zero, a operação termina.</p></article>
+  </div>
+  <div class="notice">Observe as duas colunas de indicadores no HUD: uma representa você e a outra representa sua parceira. Não cuide apenas do próprio personagem — a condição da dupla também importa.</div>
+ </div>
+</section>
+<section>
+ <div class="wrap">
+  <div class="section-kicker">Biomas</div><h2>O território muda as regras</h2>
+  <p class="intro">O bioma é um conjunto de dados ambientais. Ele altera a distribuição dos recursos, a chuva, a temperatura, a velocidade de deslocamento, o relevo, a água e os eventos possíveis.</p>
+  <div class="grid">
+   <article class="card"><div class="icon">🏞️</div><h3>Margem de rio</h3><p>Vale úmido, acesso fácil à água e abundância de fibras. Tem menos pedra. Fique atento a áreas instáveis e ao comportamento do rio.</p></article>
+   <article class="card"><div class="icon">🌲</div><h3>Encosta densa</h3><p>Muita madeira, copa fechada, relevo mais íngreme, mais chuva e frio. A percepção é penalizada e há risco de deslizamento.</p></article>
+   <article class="card"><div class="icon">☀️</div><h3>Clareira de borda</h3><p>Área mais aberta e plana, com frutas e boa visibilidade para procurar trilhas. O vento pode afetar a fogueira.</p></article>
+   <article class="card"><div class="icon">🌫️</div><h3>Vale de névoa</h3><p>Bioma de realidade-teste: gravidade reduzida, céu roxo, frio constante e eventos próprios. Demonstra como o ambiente pode ser definido por parâmetros.</p></article>
+  </div>
+ </div>
+</section>
+<section>
+ <div class="wrap">
+  <div class="section-kicker">Materiais e fabricação</div><h2>Do recurso bruto à solução</h2>
+  <div class="grid two">
+   <article class="card"><h3>Inventário de recursos</h3>
+    <div class="resource"><b>🌲 Madeira</b><span>Estruturas, fogueira, ferramentas e bancada.</span></div>
+    <div class="resource"><b>🌿 Fibra</b><span>Corda, estrutura e isolamento.</span></div>
+    <div class="resource"><b>🪨 Pedra</b><span>Ferramentas, fogueira e bancada.</span></div>
+    <div class="resource"><b>🍃 Folhas</b><span>Cobertura e kit de fogo.</span></div>
+    <div class="resource"><b>🧴 Resina</b><span>Resina processada e lanterna.</span></div>
+    <div class="resource"><b>🍎 Fruta</b><span>Alimentação e recuperação de nutrição.</span></div>
+    <div class="resource"><b>🧵 Corda</b><span>Componente de ferramentas e construções.</span></div>
+    <div class="resource"><b>🧪 Resina processada</b><span>Impermeabilização e isolamento.</span></div>
+   </article>
+   <article class="card"><h3>Receitas disponíveis</h3>
+    <div class="resource"><b>🧵 Corda de fibra</b><span>3 fibras. Componente básico de fabricação.</span></div>
+    <div class="resource"><b>🪓 Machado</b><span>2 madeiras + 1 pedra + 1 corda. Aumenta a coleta de madeira.</span></div>
+    <div class="resource"><b>🔱 Lança</b><span>2 madeiras + 1 pedra + 1 corda. Reduz o dano de perigos.</span></div>
+    <div class="resource"><b>🧪 Resina processada</b><span>2 resinas. Material para isolamento.</span></div>
+    <div class="resource"><b>🔥 Kit de fogo</b><span>2 madeiras + 1 folha. Aumenta a duração da fogueira.</span></div>
+    <div class="resource"><b>🔦 Lanterna</b><span>1 madeira + 1 resina + 1 corda. Ajuda a reduzir o desgaste noturno.</span></div>
+    <p style="margin-top:14px;font-size:13px">A fabricação de receitas é liberada depois que a bancada de trabalho estiver montada. Algumas construções e projetos são executados diretamente pelo menu de Crafting.</p>
+   </article>
+  </div>
+  <div class="notice"><strong>Como posicionar um projeto:</strong> abra Crafting, escolha a estrutura, mova-se até encontrar um local válido e toque A. Depois, aproxime-se do projeto colocado e interaja para adicionar os materiais necessários. Se o local ficar vermelho, tente outra posição.</div>
+ </div>
+</section>
+<section>
+ <div class="wrap">
+  <div class="section-kicker">Acampamento e cooperação</div><h2>Transforme um ponto no mapa em base</h2>
+  <div class="grid two">
+   <article class="card"><h3>🏕️ As três etapas do abrigo</h3>
+    <p><strong>1. Estrutura:</strong> 6 madeiras + 4 fibras. Cria a armação e oferece proteção térmica básica.</p>
+    <p><strong>2. Cobertura:</strong> 5 folhas + 2 cordas. Reduz a entrada de chuva.</p>
+    <p><strong>3. Isolamento:</strong> 4 fibras + 2 resinas processadas. Completa o abrigo, bloqueia a chuva na área protegida e melhora o aquecimento.</p>
+   </article>
+   <article class="card"><h3>🔥 Fogueira e bancada</h3>
+    <p><strong>Fogueira:</strong> exige 3 madeiras + 3 pedras e uma pederneira. Posicione-a em local válido. Ela aquece a área próxima e precisa de combustível.</p>
+    <p><strong>Bancada:</strong> exige 4 madeiras + 2 pedras. Libera a fabricação de receitas.</p>
+    <p><strong>Reabastecimento:</strong> no menu do acampamento, gaste 1 madeira para acrescentar 4 horas de combustível.</p>
+   </article>
+  </div>
+  <p class="intro" style="margin-top:20px">A parceira não é apenas uma personagem que segue o jogador. Ela tem necessidades próprias, pode descansar quando está exausta, procurar recursos próximos, beber água, comer frutas, comentar a situação e indicar sinais de passagem. Quando está em boas condições e próxima, pode ajudar a acelerar construções e fabricação. A confiança influencia essa cooperação.</p>
+ </div>
+</section>
+<section>
+ <div class="wrap">
+  <div class="section-kicker">Tempo e estratégia</div><h2>O relógio também é um adversário</h2>
+  <div class="grid">
+   <article class="card"><div class="icon">🌅</div><h3>Ciclo do dia</h3><p>O jogo começa às 16h. A luz, a temperatura e os riscos mudam conforme o horário. A noite aumenta o desgaste de sanidade e torna o frio mais perigoso.</p></article>
+   <article class="card"><div class="icon">🌧️</div><h3>Clima variável</h3><p>A chuva pode começar ou parar durante a operação. Ela aumenta o desgaste e reduz a temperatura, especialmente quando a dupla está longe de uma estrutura protegida.</p></article>
+   <article class="card"><div class="icon">😴</div><h3>Descansar e dormir</h3><p>Descansar recupera energia e sanidade. Dormir até o amanhecer ou esperar seis horas avança o tempo rapidamente — faça isso apenas quando a situação permitir.</p></article>
+  </div>
+  <div class="notice">O tempo do jogo passa mais rápido que o tempo real. Planeje as tarefas: uma sequência longa de coleta, construção e deslocamento pode consumir a janela de luz disponível.</div>
+ </div>
+</section>
+<section>
+ <div class="wrap">
+  <div class="section-kicker">Objetivo e encerramento</div><h2>Como vencer a operação</h2>
+  <p class="intro">A rota de extração é revelada depois que a dupla sobrevive até o segundo dia e encontra duas pistas. O sinal aparece ao norte do território. Alcance o ponto indicado para concluir a missão antes que a saúde de qualquer participante chegue a zero.</p>
+  <div class="grid two">
+   <article class="card"><h3>📡 Extração</h3><p>Investigue duas pistas, localize o sinal ao norte e caminhe até o ponto de resgate. A operação termina com a extração alcançada.</p></article>
+   <article class="card"><h3>🚩 Tap out</h3><p>No menu do acampamento, é possível desistir e encerrar a tentativa. O jogo registra a desistência e apresenta o PSR alcançado até aquele momento.</p></article>
+  </div>
+  <p style="margin-top:20px">Ao final, o jogo apresenta o <strong>PSR (Pontuação de Sobrevivência e Resultado)</strong>, os dias concluídos e os destaques registrados durante o episódio, como encontro da dupla, abrigo, fogo, pistas e acontecimentos importantes.</p>
+ </div>
+</section>
+<section>
+ <div class="wrap">
+  <div class="section-kicker">Dúvidas frequentes</div><h2>Antes de entrar no território</h2>
+  <details><summary>Preciso controlar os dois participantes?</summary><p>Não. Você controla o Participante A. O Participante B é conduzido pela inteligência comportamental do jogo e pode acompanhar, coletar, atender necessidades, descansar, comentar e ajudar em tarefas.</p></details>
+  <details><summary>O que devo fazer primeiro?</summary><p>Encontre sua parceira, identifique a água e comece a reunir materiais. A primeira noite chega rapidamente; priorize a estrutura do abrigo e a fogueira.</p></details>
+  <details><summary>Por que não consigo construir?</summary><p>Confira se possui todos os materiais, se a construção ainda está disponível e se o posicionamento está em uma área permitida. Projetos colocados no chão precisam ser finalizados com uma nova interação.</p></details>
+  <details><summary>Por que minha parceira não ajuda?</summary><p>Ela precisa estar próxima, com energia e saúde suficientes, sem estar descansando, e a confiança da dupla não pode estar muito baixa. A ajuda não está disponível em todas as situações.</p></details>
+  <details><summary>Como encontro a saída?</summary><p>Investigue as pistas distribuídas pelo mapa. Depois de duas pistas e a chegada ao segundo dia, o sinal de extração é revelado ao norte.</p></details>
+  <details><summary>O jogo funciona no celular?</summary><p>Sim. A interface inclui joystick virtual, câmera por arraste e botões de interação, alimentação e crafting. É necessário carregar o Three.js pela internet para renderizar o mundo 3D.</p></details>
+ </div>
+</section>
+<section style="border-bottom:0;text-align:center">
+ <div class="wrap">
+  <div class="section-kicker">Sua operação começa agora</div><h2>O território não vai esperar.</h2>
+  <p class="intro" style="margin:0 auto 24px">Prepare seu perfil, conheça sua parceira, leia o ambiente e tome decisões. Cada partida pode começar em um cenário diferente — mas a regra é sempre a mesma: sobreviver exige planejamento.</p>
+  <a class="btn primary" href="https://guilabriolag.github.io/Zyro/foradomapa.html" target="_blank" rel="noopener">▶ Entrar em Operação: Fora do Mapa</a>
+ </div>
+</section>
+</main>
+<footer><div class="wrap"><div class="footer-title">OPERAÇÃO: FORA DO MAPA</div><p>Guia do sobrevivente · Experiência 3D de sobrevivência em dupla</p><p><a href="https://guilabriolag.github.io/Zyro/foradomapa.html" target="_blank" rel="noopener">Abrir o jogo</a></p></div></footer>
+<a class="toplink" href="#top" aria-label="Voltar ao topo">↑</a>
+</body></html>

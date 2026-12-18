@@ -1,0 +1,1299 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=yes,viewport-fit=cover">
+<meta name="theme-color" content="#062b43">
+<title>AQUÁRIO 6 — A Cidade das Letras | Protótipo 0.6</title>
+<style>
+:root{--cyan:#69f0e0;--gold:#ffd36b;--ink:#effcff;--panel:rgba(4,22,37,.91);--line:rgba(105,240,224,.35);--pink:#ff9bd5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#062b43;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+#app{position:relative;width:100%;height:100dvh;overflow:hidden}
+#view{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.topbar{position:absolute;z-index:15;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 13px 10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 5px #002033}
+.brand{font-weight:900;letter-spacing:.12em;font-size:12px}.brand span{color:var(--gold)}
+.location{font-size:10px;color:#c4f9f4;text-align:right}.soundbtn{pointer-events:auto;padding:7px 10px;font-size:10px;margin-left:8px;border-radius:20px;color:var(--gold)}.topright{display:flex;align-items:center}
+.hud{position:absolute;z-index:5;left:50%;top:53px;transform:translateX(-50%);display:flex;gap:7px;pointer-events:none}
+.pill{background:rgba(3,25,40,.72);border:1px solid var(--line);border-radius:20px;padding:6px 10px;font-size:10px;white-space:nowrap;backdrop-filter:blur(8px)}
+.pill b{color:var(--gold)}
+#toast{position:absolute;z-index:40;top:16%;left:50%;transform:translate(-50%,-8px);opacity:0;transition:.2s;background:var(--panel);border:1px solid var(--cyan);border-radius:12px;padding:10px 14px;font-size:12px;text-align:center;max-width:88%;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#hint{position:absolute;z-index:4;left:50%;bottom:145px;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#042237bb;border:1px solid #69f0e055;color:#e4fffc;font-size:11px;white-space:nowrap;pointer-events:none}
+.controls{position:absolute;z-index:8;inset:0;pointer-events:none}
+.joyzone{position:absolute;z-index:2;left:0;bottom:0;width:47%;height:43%;pointer-events:auto;touch-action:none}
+.joy{position:absolute;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;border:1px solid #9df9ee88;background:#06273a77;backdrop-filter:blur(5px);box-shadow:inset 0 0 20px #7deee522}
+.nub{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#74f2df 48%,#138a8c);box-shadow:0 3px 12px #001c2caa}
+.rightzone{position:absolute;z-index:1;right:0;top:0;width:100%;height:100%;pointer-events:auto;touch-action:none}
+.actions{position:absolute;z-index:10;right:13px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:9px;pointer-events:none}
+.actions button{pointer-events:auto}
+button{font:inherit;color:var(--ink);border:1px solid var(--line);background:rgba(3,27,43,.9);border-radius:13px;padding:10px 13px;font-weight:700;box-shadow:0 3px 12px #001c2c55}
+button:active{transform:scale(.96);background:#15556a}
+button:disabled{opacity:.35}
+.action-main{border-color:#ffd36b99;color:var(--gold);min-width:118px;min-height:49px;font-size:13px}
+.action-small{font-size:10px;padding:8px 11px}
+.panel{display:none;position:absolute;z-index:30;inset:0;background:#001522b8;backdrop-filter:blur(8px);align-items:flex-end;justify-content:center;padding:12px}
+.panel.open{display:flex}
+.sheet{width:min(560px,100%);max-height:86dvh;overflow:auto;border:1px solid var(--line);border-radius:20px;background:linear-gradient(155deg,#10475a,#062235 72%);padding:17px;box-shadow:0 15px 50px #00101dcc}
+.sheethead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sheet h2{margin:0;color:var(--cyan);font-size:15px;letter-spacing:.04em}.sheet p{font-size:13px;line-height:1.5;color:#d4edf0}
+.sheet .muted{color:#9dc3ce;font-size:12px}
+.recipe{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.recipe span{background:#05283a;border:1px solid #7ce6d755;padding:8px 10px;border-radius:10px;font-size:12px}
+.wordemoji{font-size:56px;text-align:center;line-height:1.1;margin:4px 0}
+.wordtarget{font-size:27px;font-weight:900;letter-spacing:.14em;text-align:center;color:var(--gold);margin:6px 0}
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.slot{min-width:80px;height:58px;padding:0 10px;border-radius:13px;border:2px dashed #6fe7db88;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:#7fd7cd;background:#04202f66}
+.slot.filled{border-style:solid;border-color:var(--gold);color:var(--gold);background:#604c2440}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:9px;margin-top:10px}
+.tile{padding:16px 8px;border-radius:14px;font-size:22px;font-weight:900;letter-spacing:.06em;background:#0b3a4d;border:2px solid #74e6d966;color:#eafeff;box-shadow:none}
+.tile:active{transform:scale(.96);background:#12556a}
+.tile.ok{background:#1b6b4f;border-color:#6bffb0;color:#d6ffe9}
+.tile.no{background:#6b2434;border-color:#ff8fa3;color:#ffd9e0}
+.bigbtn{display:block;width:100%;margin-top:12px;padding:16px;font-size:17px;border-radius:16px;background:#d8b65a;color:#12303a;border:0;font-weight:900;box-shadow:none}
+.ghostbtn{display:block;width:100%;margin-top:9px;padding:14px;font-size:15px;border-radius:16px;background:#083247;border:1px solid var(--line);color:var(--ink);font-weight:800;box-shadow:none}
+.clapbig{display:block;width:100%;margin-top:12px;padding:20px;font-size:20px;border-radius:18px;background:#4fd6c4;color:#062b43;border:0;font-weight:900;box-shadow:none}
+#crosshair{position:absolute;z-index:3;left:50%;top:50%;width:8px;height:8px;border:1px solid #e4ffff99;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+/* ====== RASTREADOR DE VOGAIS ====== */
+#vowelTracker{position:absolute;z-index:6;top:88px;left:50%;transform:translateX(-50%);display:flex;gap:7px;pointer-events:none}
+#vowelTracker span{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;border:1px solid var(--line);background:rgba(3,25,40,.75);color:#7fd7cd;backdrop-filter:blur(6px);position:relative;transition:.25s}
+#vowelTracker span.found{background:rgba(255,211,107,.25);color:var(--gold);border-color:var(--gold)}
+#vowelTracker span.traced{background:var(--gold);color:#12303a;border-color:var(--gold);box-shadow:0 0 16px #ffd36b99}
+#vowelTracker span.traced::after{content:"✓";position:absolute;right:-5px;top:-6px;font-size:11px;background:#1b6b4f;color:#d6ffe9;border-radius:50%;width:15px;height:15px;display:flex;align-items:center;justify-content:center;border:1px solid #6bffb0}
+/* ====== BÚSSOLA ====== */
+#compass{position:absolute;z-index:14;top:calc(58px + env(safe-area-inset-top));right:12px;width:54px;height:54px;border-radius:50%;background:rgba(3,25,40,.78);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);box-shadow:0 4px 14px #001c2c66;transition:border-color .3s}
+#compass.done{border-color:#6bffb0}
+#compassArrow{font-size:26px;line-height:1;color:var(--gold);transform:rotate(0rad);transition:transform .12s linear;will-change:transform;display:inline-block}
+#compass.done #compassArrow{color:#6bffb0}
+/* ====== RASTREIO ====== */
+.trace-overlay{position:absolute;z-index:50;inset:0;display:none;flex-direction:column;align-items:center;background:#001522f5;backdrop-filter:blur(7px);padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+.trace-overlay.open{display:flex}
+.trace-head{width:100%;max-width:620px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.trace-title{font-weight:900;letter-spacing:.1em;font-size:13px;color:var(--cyan)}
+.trace-title b{color:var(--gold);font-size:22px}
+.trace-close,.trace-sound{padding:9px 13px;border-radius:12px;font-size:14px}
+.trace-word{display:flex;align-items:center;gap:10px;margin:7px 0 3px;font-weight:800;color:var(--gold);font-size:16px}
+.trace-word .emoji{font-size:36px}
+.trace-hint{font-size:12px;color:#9dc3ce;margin:3px 0 8px;text-align:center;min-height:16px}
+.trace-stage{flex:1;width:100%;max-width:620px;display:flex;align-items:center;justify-content:center;min-height:0}
+#traceCanvas{touch-action:none;border-radius:20px;background:rgba(4,22,37,.72);border:1px solid var(--line);box-shadow:0 10px 40px #00101d99}
+.trace-result{min-height:38px;margin-top:10px;font-weight:800;font-size:14px;color:var(--gold);text-align:center;padding:0 8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.trace-strokes{display:flex;gap:6px;justify-content:center;margin:4px 0 0}
+.trace-strokes i{width:26px;height:6px;border-radius:6px;background:#1b4c5d;transition:.2s}
+.trace-strokes i.on{background:var(--gold)}
+.trace-strokes i.cur{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+/* ====== CONTAGEM ====== */
+.count-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.count-item{width:64px;height:64px;padding:0;border-radius:16px;font-size:30px;background:#083247;border:2px solid #74e6d966;box-shadow:none;display:flex;align-items:center;justify-content:center}
+.count-item.counted{background:#1b6b4f;border-color:#6bffb0;transform:scale(.92)}
+/* ====== HIGIENE ====== */
+.brush-area{position:relative;width:100%;height:150px;margin:12px 0;border-radius:16px;background:#05283a;border:1px solid #7ce6d755;overflow:hidden;touch-action:none}
+.brush-progress{position:absolute;left:0;right:0;bottom:0;height:10px;background:#0b3a4d}
+.brush-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#69f0e0,#ffd36b);transition:width .15s}
+.brush-emoji{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:62px;pointer-events:none}
+/* ====== LOJA ====== */
+.shop-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#05283a;border:1px solid #7ce6d755;margin-top:8px}
+.shop-item .name{font-weight:800;font-size:14px}
+.shop-item .desc{font-size:11px;color:#9dc3ce}
+.shop-item button{padding:8px 12px;font-size:12px;border-radius:10px;box-shadow:none}
+@media(min-width:760px){.joyzone{width:28%}.rightzone{width:100%}.joy{width:126px;height:126px;left:30px}.panel{align-items:center}.sheet{max-height:82vh}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="view"></div>
+ <div class="topbar"><div class="brand">AQUÁRIO <span>6</span> · ANA APRENDE A LER</div><div class="topright"><div class="location" id="location">CIDADE SUBMARINA</div><button class="soundbtn" id="soundBtn">🔊 SOM ON</button></div></div>
+ <div class="hud"><div class="pill">MOEDAS <b id="coins">0</b></div><div class="pill">ESTRELAS <b id="stars">0</b></div></div>
+ <div id="vowelTracker"><span data-v="A">A</span><span data-v="E">E</span><span data-v="I">I</span><span data-v="O">O</span><span data-v="U">U</span></div>
+ <div id="compass"><span id="compassArrow">↑</span></div>
+ <div id="crosshair"></div>
+ <div id="hint">JOYSTICK: ANDAR · ARRASTE À DIREITA: GIRAR · APROXIME-SE E TOQUE EM INTERAGIR</div>
+ <div class="controls">
+  <div class="joyzone" id="joyzone"><div class="joy" id="joy"><div class="nub" id="nub"></div></div></div>
+  <div class="rightzone" id="rightzone"></div>
+ </div>
+ <div class="actions">
+  <button class="action-main" id="interact">INTERAGIR</button>
+  <button class="action-small" id="jump">↑ PULAR</button>
+  <button class="action-small" id="bag">MOCHILA</button>
+ </div>
+ <div id="toast"></div>
+ <div class="panel" id="panel"><div class="sheet">
+  <div class="sheethead"><h2 id="panelTitle">AQUÁRIO 6</h2><button id="close">FECHAR ✕</button></div>
+  <div id="panelBody"></div>
+ </div></div>
+ <div class="trace-overlay" id="trace">
+  <div class="trace-head">
+   <button class="trace-close" id="traceClose">✕</button>
+   <div class="trace-title" id="traceTitle">ESCREVA</div>
+   <button class="trace-sound" id="traceSound">🔊</button>
+  </div>
+  <div class="trace-word" id="traceWord"></div>
+  <div class="trace-strokes" id="traceStrokes"></div>
+  <div class="trace-hint" id="traceHint">Passe o dedo por cima dos pontinhos, na ordem</div>
+  <div class="trace-stage"><canvas id="traceCanvas"></canvas></div>
+  <div class="trace-result" id="traceResult"></div>
+ </div>
+</div>
+<script type="module">
+import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+
+const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const toast=(msg)=>{const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)};
+
+/* ============================================================
+   BANCO DE CONTEÚDO
+   ============================================================ */
+const VOWELS=[
+ {letter:"A",sound:"á",word:"ABELHA",emoji:"🐝",
+  strokes:[[[0.24,0.84],[0.5,0.14]],[[0.5,0.14],[0.76,0.84]],[[0.35,0.6],[0.65,0.6]]]},
+ {letter:"E",sound:"é",word:"ELEFANTE",emoji:"🐘",
+  strokes:[[[0.32,0.14],[0.32,0.86]],[[0.32,0.14],[0.74,0.14]],[[0.32,0.5],[0.66,0.5]],[[0.32,0.86],[0.74,0.86]]]},
+ {letter:"I",sound:"i",word:"ÍNDIO",emoji:"🪶",
+  strokes:[[[0.5,0.14],[0.5,0.86]],[[0.3,0.14],[0.7,0.14]],[[0.3,0.86],[0.7,0.86]]]},
+ {letter:"O",sound:"ó",word:"OVO",emoji:"🥚",
+  strokes:[[[0.5,0.14],[0.74,0.24],[0.84,0.5],[0.74,0.76],[0.5,0.86],[0.26,0.76],[0.16,0.5],[0.26,0.24],[0.5,0.14]]]},
+ {letter:"U",sound:"u",word:"UVA",emoji:"🍇",
+  strokes:[[[0.3,0.14],[0.3,0.6],[0.38,0.78],[0.5,0.86],[0.62,0.78],[0.7,0.6],[0.7,0.14]]]}
+];
+const DIGITS={
+ 1:{strokes:[[[0.4,0.2],[0.55,0.14],[0.55,0.86]]]},
+ 2:{strokes:[[[0.28,0.3],[0.34,0.2],[0.5,0.14],[0.66,0.2],[0.7,0.36],[0.6,0.56],[0.3,0.86],[0.72,0.86]]]},
+ 3:{strokes:[[[0.3,0.22],[0.5,0.14],[0.67,0.22],[0.64,0.42],[0.46,0.5],[0.64,0.58],[0.7,0.76],[0.5,0.88],[0.3,0.8]]]},
+ 4:{strokes:[[[0.62,0.14],[0.28,0.62],[0.76,0.62]],[[0.62,0.14],[0.62,0.88]]]},
+ 5:{strokes:[[[0.7,0.14],[0.34,0.14],[0.32,0.46],[0.56,0.42],[0.72,0.56],[0.68,0.78],[0.46,0.88],[0.28,0.8]]]}
+};
+const WORDS=[
+ {w:"PEIXE",s:["PEI","XE"],e:"🐟"},{w:"CONCHA",s:["CON","CHA"],e:"🐚"},{w:"POLVO",s:["POL","VO"],e:"🐙"},
+ {w:"SIRI",s:["SI","RI"],e:"🦀"},{w:"BALEIA",s:["BA","LEI","A"],e:"🐋"},{w:"TARTARUGA",s:["TAR","TA","RU","GA"],e:"🐢"},
+ {w:"TUBARÃO",s:["TU","BA","RÃO"],e:"🦈"},{w:"ESTRELA",s:["ES","TRE","LA"],e:"⭐"},{w:"ONDA",s:["ON","DA"],e:"🌊"},
+ {w:"BARCO",s:["BAR","CO"],e:"⛵"},{w:"PIZZA",s:["PIZ","ZA"],e:"🍕"},{w:"BOLO",s:["BO","LO"],e:"🎂"},
+ {w:"QUEIJO",s:["QUEI","JO"],e:"🧀"},{w:"LEITE",s:["LEI","TE"],e:"🥛"},{w:"SAPO",s:["SA","PO"],e:"🐸"},
+ {w:"GATO",s:["GA","TO"],e:"🐱"},{w:"CASA",s:["CA","SA"],e:"🏠"},{w:"BOLA",s:["BO","LA"],e:"⚽"},
+ {w:"MENINA",s:["ME","NI","NA"],e:"👧"},{w:"MENINO",s:["ME","NI","NO"],e:"👦"},{w:"JANELA",s:["JA","NE","LA"],e:"🪟"},
+ {w:"SAPATO",s:["SA","PA","TO"],e:"👟"},{w:"BONECA",s:["BO","NE","CA"],e:"🪆"},{w:"TOMATE",s:["TO","MA","TE"],e:"🍅"},
+ {w:"BANANA",s:["BA","NA","NA"],e:"🍌"},{w:"PIPOCA",s:["PI","PO","CA"],e:"🍿"},{w:"CANETA",s:["CA","NE","TA"],e:"🖊️"},
+ {w:"BORBOLETA",s:["BOR","BO","LE","TA"],e:"🦋"},{w:"JACARÉ",s:["JA","CA","RÉ"],e:"🐊"},{w:"ELEFANTE",s:["E","LE","FAN","TE"],e:"🐘"},
+ {w:"MACACO",s:["MA","CA","CO"],e:"🐒"},{w:"ABELHA",s:["A","BE","LHA"],e:"🐝"},{w:"FORMIGA",s:["FOR","MI","GA"],e:"🐜"},
+ {w:"COELHO",s:["CO","E","LHO"],e:"🐰"},{w:"GALINHA",s:["GA","LI","NHA"],e:"🐔"},{w:"CAVALO",s:["CA","VA","LO"],e:"🐴"}
+];
+const LETTERS="ABCDEFGHIJLMNOPQRSTUVXZ".split("");
+const LETTER_NAMES={A:"á",B:"bê",C:"cê",D:"dê",E:"é",F:"efe",G:"gê",H:"agá",I:"i",J:"jota",L:"ele",M:"eme",N:"ene",O:"ó",P:"pê",Q:"quê",R:"erre",S:"esse",T:"tê",U:"u",V:"vê",X:"xis",Z:"zê"};
+
+/* ============================================================
+   ESTADO / SAVE
+   ============================================================ */
+const SAVE_KEY="aq6_abc_v3";
+const saved=(()=>{try{return JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")}catch(e){return{}}})();
+function newSkills(){return{
+  letters:{attempts:0,successes:0,perLetter:{}},
+  numbers:{attempts:0,successes:0,perNumber:{}},
+  syllables:{attempts:0,successes:0},
+  words:{attempts:0,successes:0},
+  hygiene:{attempts:0,successes:0}
+}}
+const state={
+  coins:saved.coins||0,
+  stars:saved.stars||0,
+  learned:Array.isArray(saved.learned)?saved.learned:[],
+  vowelsFound:Array.isArray(saved.vowelsFound)?saved.vowelsFound:[],
+  vowelsTraced:Array.isArray(saved.vowelsTraced)?saved.vowelsTraced:[],
+  skills:saved.skills||newSkills(),
+  owned:Array.isArray(saved.owned)?saved.owned:[],
+  equipped:saved.equipped||{}
+};
+function save(){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){}
+  $("coins").textContent=state.coins;
+  $("stars").textContent=state.stars;
+}
+function recordSkill(skill,key,ok){
+  const s=state.skills[skill]||(state.skills[skill]={attempts:0,successes:0});
+  s.attempts++;if(ok)s.successes++;
+  if(key){
+    const k=s.key||(s.key={});
+    k[key]=k[key]||{a:0,s:0};
+    k[key].a++;if(ok)k[key].s++;
+  }
+  save();
+}
+function updateVowelHud(){
+  const el=$("vowelTracker");
+  [...el.children].forEach(sp=>{
+    const L=sp.dataset.v;
+    sp.classList.toggle("found",state.vowelsFound.includes(L));
+    sp.classList.toggle("traced",state.vowelsTraced.includes(L));
+  });
+}
+save();updateVowelHud();
+
+/* ============================================================
+   VOZ — usa som, não nome da letra
+   ============================================================ */
+let ptVoice=null;
+function loadVoices(){
+  if(!("speechSynthesis" in window))return;
+  const vs=speechSynthesis.getVoices();
+  if(!vs.length)return;
+  ptVoice=vs.find(v=>/pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null;
+}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function speak(text,rate=0.82){
+  if(!soundOn||!text)return false;
+  if(!("speechSynthesis" in window))return false;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="pt-BR";u.rate=rate;u.pitch=1.05;u.volume=1;
+    if(ptVoice)u.voice=ptVoice;
+    speechSynthesis.speak(u);
+    return true;
+  }catch(e){return false;}
+}
+
+/* ============================================================
+   CENA
+   ============================================================ */
+const app=$("app"),view=$("view");
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(app.clientWidth,app.clientHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;view.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x63c9df);scene.fog=new THREE.Fog(0x63c9df,48,125);
+const camera=new THREE.PerspectiveCamera(62,app.clientWidth/app.clientHeight,.1,180);
+scene.add(new THREE.HemisphereLight(0xc9fbff,0x397c78,2.0));
+const sun=new THREE.DirectionalLight(0xfff3cf,2.0);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const fill=new THREE.DirectionalLight(0x64d8ff,.8);fill.position.set(15,8,-15);scene.add(fill);
+
+const mat=(color,roughness=.85,extra={})=>new THREE.MeshStandardMaterial({color,roughness,...extra});
+const M={
+ sand:mat(0xe9d69b),path:mat(0xf3e2b5),coral:mat(0xff806f),coral2:mat(0x9a80d8),yellow:mat(0xffd35f),
+ teal:mat(0x42c8bb),blue:mat(0x3c9ed1),white:mat(0xfff4d7),dark:mat(0x174052),green:mat(0x63c77b),
+ glass:mat(0x8de8e6,.25,{transparent:true,opacity:.55}),gold:mat(0xffc94e,.35,{emissive:0x593500,emissiveIntensity:.2})
+};
+const ground=new THREE.Mesh(new THREE.CircleGeometry(48,80),M.sand);ground.rotation.x=-Math.PI/2;ground.position.y=-.25;ground.receiveShadow=true;scene.add(ground);
+const path=new THREE.Mesh(new THREE.PlaneGeometry(13,80),M.path);path.rotation.x=-Math.PI/2;path.position.set(0,-.22,0);scene.add(path);
+const crossPath=new THREE.Mesh(new THREE.PlaneGeometry(80,11),M.path);crossPath.rotation.x=-Math.PI/2;crossPath.position.set(0,-.215,0);scene.add(crossPath);
+
+const bubbles=[];
+for(let i=0;i<75;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.07+Math.random()*.12,8,8),new THREE.MeshBasicMaterial({color:0xd7ffff,transparent:true,opacity:.35}));b.position.set((Math.random()-.5)*75,Math.random()*13,(Math.random()-.5)*75);scene.add(b);bubbles.push(b)}
+
+function flowerBackdrop(x,y,z,scale,color,rot=0){
+ const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);g.rotation.z=rot;scene.add(g);
+ const base=new THREE.Mesh(new THREE.CircleGeometry(.72,20),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.28,side:THREE.DoubleSide}));g.add(base);
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;const petal=new THREE.Mesh(new THREE.CircleGeometry(.48,16),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.25,side:THREE.DoubleSide}));petal.position.set(Math.cos(a)*.72,Math.sin(a)*.72,.01);g.add(petal)}
+ const center=new THREE.Mesh(new THREE.CircleGeometry(.24,16),new THREE.MeshBasicMaterial({color:0xffef9d,transparent:true,opacity:.38,side:THREE.DoubleSide}));center.position.z=.02;g.add(center);
+}
+for(let i=0;i<22;i++){const a=i/22*Math.PI*2;const r=42+Math.random()*8;flowerBackdrop(Math.cos(a)*r,5+Math.random()*13,Math.sin(a)*r,2.5+Math.random()*3,[0xff9fd2,0xffd36b,0x8ce9dc,0xa7a0ff][i%4],Math.random()*3)}
+
+function coralTree(x,z,color=0xff826f,s=1){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.42,2.4,8),mat(color));trunk.position.y=1.1;trunk.castShadow=true;g.add(trunk);
+ for(let i=0;i<4;i++){const branch=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,1.25,7),mat(color));branch.position.set(Math.cos(i*1.57)*.45,2.0+(.2*(i%2)),Math.sin(i*1.57)*.45);branch.rotation.z=(i%2?-.65:.65);branch.rotation.x=.25;branch.castShadow=true;g.add(branch);const ball=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),mat(color));ball.position.copy(branch.position).add(new THREE.Vector3(0,.55,0));g.add(ball)}
+ return g;
+}
+for(let i=0;i<32;i++){const a=i/32*Math.PI*2,r=23+Math.random()*15;coralTree(Math.cos(a)*r,Math.sin(a)*r,[0xff806f,0x9a80d8,0x55c8ad,0xffc75e][i%4],.7+Math.random()*.8)}
+for(let i=0;i<24;i++){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.7+Math.random()*1.2,0),[M.coral,M.coral2,M.teal][i%3]);rock.position.set((Math.random()-.5)*38,.2,(Math.random()-.5)*38);rock.scale.y=.6;rock.castShadow=true;scene.add(rock)}
+
+const ROOF_COLOR={restaurant:0xffc75e,count:0x7de0ff,health:0x8be6a1,music:0xd9a6ff};
+function makeHouse(x,z,color,kind="house"){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.6,4.2,12),mat(color));body.position.y=2.1;body.castShadow=true;body.receiveShadow=true;g.add(body);
+ const roof=new THREE.Mesh(new THREE.SphereGeometry(2.5,12,8,0,Math.PI*2,0,Math.PI/2),mat(ROOF_COLOR[kind]||0xf3a6bc));roof.position.y=4.15;roof.scale.y=.8;roof.castShadow=true;g.add(roof);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.8,.16),M.dark);door.position.set(0,.9,-2.57);g.add(door);
+ const winMat=new THREE.MeshStandardMaterial({color:0xa6f6f2,emissive:0x1c7278,emissiveIntensity:.35});
+ for(const xx of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CircleGeometry(.48,16),winMat);w.position.set(xx,2.5,-2.42);g.add(w)}
+ if(kind!=="house"){const sign=new THREE.Mesh(new THREE.BoxGeometry(3.4,.8,.22),M.gold);sign.position.set(0,4.2,-2.6);g.add(sign)}
+ return g;
+}
+const countHouse=makeHouse(-12,-10,0xa1e6ff,"count");
+const healthHouse=makeHouse(13,-12,0x9be6a1,"health");
+const musicHouse=makeHouse(-17,11,0xe6c1ff,"music");
+const restaurant=makeHouse(12,9,0xff9b59,"restaurant");
+const pizzeria=makeHouse(20,-17,0xb87bd8,"pizzeria");
+
+const pizzaSign=new THREE.Mesh(new THREE.BoxGeometry(3.8,.85,.22),M.gold);pizzaSign.position.set(20,4.25,-19.65);scene.add(pizzaSign);
+const pizzaSlice=new THREE.Mesh(new THREE.ConeGeometry(.62,.9,3),mat(0xffd36b));pizzaSlice.rotation.z=Math.PI;pizzaSlice.position.set(20,4.35,-19.82);scene.add(pizzaSlice);
+
+const fountain=new THREE.Group();fountain.position.set(0,0,0);scene.add(fountain);
+const basin=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.5,.65,32),M.blue);basin.position.y=.15;basin.receiveShadow=true;fountain.add(basin);
+const water=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,.12,32),M.glass);water.position.y=.52;fountain.add(water);
+const spout=new THREE.Mesh(new THREE.CylinderGeometry(.2,.32,1.6,12),M.teal);spout.position.y=1.25;fountain.add(spout);
+const orb=new THREE.Mesh(new THREE.SphereGeometry(.65,16,12),M.gold);orb.position.y=2.2;fountain.add(orb);
+
+// ANA
+const player=new THREE.Group();scene.add(player);
+const avatar=new THREE.Group();player.add(avatar);
+const skin=mat(0x55d8c9),dress=mat(0xff78b7),hair=mat(0x593b82),shoeMat=mat(0xffd45e),whiteEye=mat(0xffffff),iris=mat(0x35a9a0),black=mat(0x173444);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.56,.9,8,18),skin);body.position.y=1.15;body.scale.set(.82,1.0,.66);body.castShadow=true;avatar.add(body);
+const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.78,.96,.55,20),dress);skirt.position.y=.78;skirt.scale.z=.72;skirt.castShadow=true;avatar.add(skirt);
+const collar=new THREE.Mesh(new THREE.TorusGeometry(.34,.07,8,20),mat(0xffd6e9));collar.position.y=1.62;collar.rotation.x=Math.PI/2;avatar.add(collar);
+const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.59,18,14,0,Math.PI*2,0,Math.PI/2),hair);hairCap.position.set(0,1.83,.02);hairCap.scale.set(1.05,.85,1);avatar.add(hairCap);
+const fringe=new THREE.Mesh(new THREE.SphereGeometry(.35,14,10),hair);fringe.position.set(-.24,1.75,-.43);fringe.scale.set(1.2,.55,.45);avatar.add(fringe);
+for(const x of [-.48,.48]){const lock=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.45,4,8),hair);lock.position.set(x,1.48,-.05);lock.rotation.z=x<0?-.18:.18;avatar.add(lock)}
+const bowMeshes=[];
+for(const x of [-.18,.18]){const bow=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),dress);bow.position.set(x,2.32,.02);bow.scale.set(1.25,.72,.38);avatar.add(bow);bowMeshes.push(bow)}
+for(const x of [-.22,.22]){const e=new THREE.Mesh(new THREE.SphereGeometry(.155,14,12),whiteEye);e.position.set(x,1.92,-.48);avatar.add(e);const p=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),iris);p.position.set(x+.025,1.91,-.615);avatar.add(p);const glint=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),whiteEye);glint.position.set(x+.045,1.95,-.69);avatar.add(glint)}
+const smile=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,6,16,Math.PI),mat(0x15545a));smile.position.set(0,1.65,-.53);smile.rotation.z=Math.PI;avatar.add(smile);
+for(const x of [-.62,.62]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,4,8),skin);arm.position.set(x,1.15,0);arm.rotation.z=x<0?-.42:.42;avatar.add(arm);const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),skin);hand.position.set(x*1.12,.88,-.02);avatar.add(hand)}
+for(const x of [-.27,.27]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.34,4,8),skin);leg.position.set(x,.32,0);avatar.add(leg);const shoe=new THREE.Mesh(new THREE.SphereGeometry(.22,12,8),shoeMat);shoe.position.set(x,.12,-.12);shoe.scale.set(1.25,.65,1.4);avatar.add(shoe)}
+player.position.set(0,0,17);
+
+// acessórios
+const accessories={
+  bowGold:{apply(){bowMeshes.forEach(m=>m.material=mat(0xffd36b,.4,{emissive:0x553300,emissiveIntensity:.3}))}},
+  bowCyan:{apply(){bowMeshes.forEach(m=>m.material=mat(0x69f0e0,.4,{emissive:0x003333,emissiveIntensity:.3}))}},
+  bowPink:{apply(){bowMeshes.forEach(m=>m.material=mat(0xff78b7))}}
+};
+function resetAnaAppearance(){bowMeshes.forEach(m=>m.material=dress)}
+
+// NILO
+const npc=new THREE.Group();scene.add(npc);
+const npcBody=new THREE.Mesh(new THREE.SphereGeometry(.68,16,12),mat(0xffa15f));npcBody.scale.set(1.1,.72,.75);npcBody.position.y=1.05;npc.add(npcBody);
+for(const x of [-.22,.22]){const e=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat(0xffffff));e.position.set(x,1.3,-.58);npc.add(e);const p=new THREE.Mesh(new THREE.SphereGeometry(.06,8,8),mat(0x1b3543));p.position.set(x,1.3,-.69);npc.add(p)}
+const tail=new THREE.Mesh(new THREE.ConeGeometry(.4,.85,8),mat(0xff754f));tail.position.set(0,.98,.8);tail.rotation.x=-Math.PI/2;npc.add(tail);
+npc.position.set(-5,0,-3);
+
+// ANIMAIS
+const animals=[];
+for(let i=0;i<3;i++){
+ const fish=new THREE.Group();
+ const b=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),mat([0xff9b59,0x59d6ff,0xff6b9b][i]));b.scale.set(1.4,.8,.8);fish.add(b);
+ const t=new THREE.Mesh(new THREE.ConeGeometry(.2,.4,6),mat([0xff7b39,0x39b6df,0xdf4b7b][i]));t.position.set(-.45,0,0);t.rotation.z=Math.PI/2;fish.add(t);
+ fish.position.set((Math.random()-.5)*20,.8+Math.random()*1.2,(Math.random()-.5)*20);
+ scene.add(fish);
+ animals.push({mesh:fish,phase:Math.random()*6,baseY:fish.position.y,vel:new THREE.Vector3()});
+}
+
+// COLETÁVEIS
+const pickups=[];
+function makeLetterPlane(ch){
+  const c=document.createElement("canvas");c.width=256;c.height=256;const ctx=c.getContext("2d");
+  ctx.fillStyle="#0b3a4d";ctx.beginPath();ctx.roundRect(8,8,240,240,42);ctx.fill();
+  ctx.strokeStyle="#ffd36b";ctx.lineWidth=12;ctx.stroke();
+  ctx.fillStyle="#ffd36b";ctx.font="bold 172px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(ch,128,138);
+  const tex=new THREE.CanvasTexture(c);
+  return new THREE.Mesh(new THREE.PlaneGeometry(.95,.95),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));
+}
+function addPickup(x,z,type){
+ const id=pickups.length;const g=new THREE.Group();g.position.set(x,.65,z);scene.add(g);
+ let letter=null,mesh;
+ if(type==="moeda"){mesh=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.09,20),M.gold);mesh.rotation.x=Math.PI/2;g.add(mesh)}
+ else{letter=LETTERS[Math.floor(Math.random()*LETTERS.length)];mesh=makeLetterPlane(letter);g.add(mesh)}
+ pickups.push({id,group:g,type,letter,active:true,baseY:.65,phase:Math.random()*6});
+}
+[[-7,-5],[-10,2],[5,8],[8,-4],[18,-2],[-16,-5],[3,15],[-3,-15],[15,16],[-19,5],[0,22],[21,7],[-9,-14],[14,3]]
+ .forEach((p,i)=>addPickup(p[0],p[1],i%3===0?"moeda":"letra"));
+
+// VOGAIS no mundo
+const vowelPickups=[];
+const VOWEL_POS={A:[-9,-8],E:[5,-12],I:[-14,6],O:[16,2],U:[2,18]};
+function makeVowelPlane(letter){
+  const c=document.createElement("canvas");c.width=256;c.height=256;const ctx=c.getContext("2d");
+  ctx.fillStyle="rgba(255,211,107,.22)";ctx.beginPath();ctx.arc(128,128,120,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#ffd36b";ctx.lineWidth=12;ctx.beginPath();ctx.arc(128,128,110,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle="#ffd36b";ctx.font="bold 172px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(letter,128,140);
+  const tex=new THREE.CanvasTexture(c);
+  return new THREE.Mesh(new THREE.PlaneGeometry(1.45,1.45),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));
+}
+VOWELS.forEach(v=>{
+  const [x,z]=VOWEL_POS[v.letter];
+  const g=new THREE.Group();g.position.set(x,.95,z);scene.add(g);
+  const plane=makeVowelPlane(v.letter);g.add(plane);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.85,1.15,28),new THREE.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:.28,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=-.62;g.add(ring);
+  const active=!state.vowelsTraced.includes(v.letter);
+  g.visible=active;
+  vowelPickups.push({letter:v.letter,group:g,active,def:v,phase:Math.random()*6});
+});
+
+function makeLabel(text,x,y,z){
+ const c=document.createElement("canvas");c.width=512;c.height=128;const ctx=c.getContext("2d");
+ ctx.fillStyle="rgba(3,31,47,.78)";ctx.beginPath();ctx.roundRect(10,12,492,104,26);ctx.fill();
+ ctx.strokeStyle="#8af4e8";ctx.lineWidth=5;ctx.stroke();
+ ctx.fillStyle="#fff5d5";ctx.font="bold 44px system-ui";ctx.textAlign="center";ctx.fillText(text,256,82);
+ const tex=new THREE.CanvasTexture(c);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.35),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
+ m.position.set(x,y,z);scene.add(m);return m;
+}
+makeLabel("MONTE A PALAVRA",12,6.4,6.2);
+makeLabel("SÍLABA QUE FALTA",20,6.4,-20);
+makeLabel("BIBLIOTECA",0,5.2,0);
+makeLabel("CASA DOS NÚMEROS",-12,6.4,-12);
+makeLabel("CASA DA SAÚDE",13,6.4,-14);
+makeLabel("CASA DA MÚSICA",-17,6.4,9);
+
+/* ============================================================
+   CONTROLES
+   ============================================================ */
+let yaw=0,pitch=.16,joy={x:0,y:0},joyId=null,lookId=null,lastLook={x:0,y:0},verticalVelocity=0,onGround=true,walkTime=0;
+const joyEl=$("joy"),nub=$("nub"),joyzone=$("joyzone"),rightzone=$("rightzone");
+function joyMove(e){const r=joyEl.getBoundingClientRect();let x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),m=Math.hypot(x,y),R=43;if(m>R){x=x/m*R;y=y/m*R}nub.style.transform=`translate(calc(-50% + ${x}px),calc(-50% + ${y}px))`;joy={x:x/R,y:y/R}}
+joyzone.addEventListener("pointerdown",e=>{joyId=e.pointerId;joyzone.setPointerCapture(joyId);joyMove(e);$("hint").style.opacity=0});
+joyzone.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});
+function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;joy={x:0,y:0};nub.style.transform="translate(-50%,-50%)"}
+joyzone.addEventListener("pointerup",joyEnd);joyzone.addEventListener("pointercancel",joyEnd);
+rightzone.addEventListener("pointerdown",e=>{if(e.clientX<app.clientWidth*.46)return;e.preventDefault();lookId=e.pointerId;lastLook={x:e.clientX,y:e.clientY};rightzone.setPointerCapture(lookId);$("hint").style.opacity=0});
+rightzone.addEventListener("pointermove",e=>{if(e.pointerId!==lookId)return;e.preventDefault();const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;yaw-=dx*.0105;pitch=clamp(pitch+dy*.0065,-.18,.85);lastLook={x:e.clientX,y:e.clientY}});
+function lookEnd(e){if(e.pointerId===lookId)lookId=null}
+rightzone.addEventListener("pointerup",lookEnd);rightzone.addEventListener("pointercancel",lookEnd);
+function jump(){if(onGround){verticalVelocity=7.4;onGround=false;sfx("jump")}}
+$("jump").onclick=jump;
+window.addEventListener("keydown",e=>{if(e.code==="Space")jump()});
+
+/* ============================================================
+   ÁUDIO
+   ============================================================ */
+let audioCtx=null,masterGain=null,musicGain=null,ambientNodes=[],soundOn=true,lastStepSound=0,audioBooted=false;
+function audioStart(){
+  if(!audioCtx){
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    audioCtx=new AC();
+    masterGain=audioCtx.createGain();masterGain.gain.value=.65;masterGain.connect(audioCtx.destination);
+    musicGain=audioCtx.createGain();musicGain.gain.value=soundOn?.14:0;musicGain.connect(masterGain);
+  }
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  if(!ambientNodes.length){
+    [110,164.81,220].forEach((hz,i)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type=i===1?"sine":"triangle";o.frequency.value=hz;g.gain.value=[.09,.05,.035][i];
+      o.connect(g);g.connect(musicGain);o.start();ambientNodes.push(o,g);
+    });
+    const lfo=audioCtx.createOscillator(),lg=audioCtx.createGain();
+    lfo.frequency.value=.12;lg.gain.value=9;lfo.connect(lg);lg.connect(ambientNodes[0].frequency);lfo.start();ambientNodes.push(lfo,lg);
+  }
+}
+function bootAudio(){if(audioBooted)return;audioBooted=true;audioStart();}
+window.addEventListener("pointerdown",bootAudio,{once:true});
+window.addEventListener("keydown",bootAudio,{once:true});
+function setSound(on){
+  soundOn=on;if(on)audioStart();
+  if(musicGain&&audioCtx)musicGain.gain.setTargetAtTime(on?.14:0,audioCtx.currentTime,.2);
+  $("soundBtn").textContent=on?"🔊 SOM ON":"🔇 SOM OFF";
+  if(!on){try{speechSynthesis.cancel()}catch(e){}}
+}
+$("soundBtn").addEventListener("click",()=>setSound(!soundOn));
+function sfx(kind="tap"){
+  if(!soundOn||!audioCtx)return;
+  const now=audioCtx.currentTime;const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  const notes={tap:[520,680],jump:[330,620],collect:[660,990],wrong:[180,130],win:[523,784],brush:[240,320]};
+  const n=notes[kind]||notes.tap;o.type="sine";o.frequency.setValueAtTime(n[0],now);o.frequency.exponentialRampToValueAtTime(n[1],now+.16);
+  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.12,now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+.28);
+  o.connect(g);g.connect(masterGain);o.start(now);o.stop(now+.3);
+}
+function clapSound(){
+  if(!soundOn||!audioCtx)return;
+  const now=audioCtx.currentTime;const len=Math.floor(audioCtx.sampleRate*.12);
+  const buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);const d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  const src=audioCtx.createBufferSource();src.buffer=buf;
+  const bp=audioCtx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1900;bp.Q.value=1.1;
+  const g=audioCtx.createGain();g.gain.value=.45;src.connect(bp);bp.connect(g);g.connect(masterGain);src.start(now);
+}
+
+/* ============================================================
+   PAINÉIS
+   ============================================================ */
+function openPanel(title,html){
+  $("panelTitle").textContent=title;$("panelBody").innerHTML=html;$("panel").classList.add("open");
+  joy={x:0,y:0};joyId=null;nub.style.transform="translate(-50%,-50%)";
+}
+function closePanel(){$("panel").classList.remove("open");try{speechSynthesis.cancel()}catch(e){}}
+$("close").onclick=closePanel;
+
+function resetAll(){
+  state.coins=0;state.stars=0;state.learned=[];state.vowelsFound=[];state.vowelsTraced=[];
+  state.skills=newSkills();state.owned=[];state.equipped={};
+  save();updateVowelHud();
+  pickups.forEach(p=>{if(!p.active){p.active=true;if(!p.group.parent)scene.add(p.group)}});
+  vowelPickups.forEach(vp=>{vp.active=true;vp.group.visible=true;if(!vp.group.parent)scene.add(vp.group)});
+  resetAnaAppearance();
+  closePanel();toast("Progresso reiniciado.");
+}
+$("panelBody").addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");if(!el)return;
+  const act=el.dataset.act;
+  if(act==="say"){if(!soundOn)setSound(true);speak(el.dataset.text,0.78);}
+  if(act==="reset"){if(confirm("Apagar todo o progresso?"))resetAll();}
+  if(act==="shop")openShop();
+  if(act==="buy")buyAccessory(el.dataset.id);
+});
+
+/* ============================================================
+   MOCHILA + LOJA
+   ============================================================ */
+$("bag").onclick=()=>{
+  openPanel("MOCHILA DA ANA",`
+    <div class="recipe">
+      <span>🪙 ${state.coins} moedas</span>
+      <span>⭐ ${state.stars} estrelas</span>
+      <span>📚 ${state.learned.length} palavras</span>
+      <span>🔤 ${state.vowelsTraced.length}/5 vogais</span>
+    </div>
+    <p class="muted">Palavras que você já montou:</p>
+    <div class="recipe">${state.learned.length?state.learned.map(w=>`<span>${w}</span>`).join(""):"<span>Nenhuma ainda</span>"}</div>
+    <button class="bigbtn" data-act="shop">🛍️ LOJA DE ACESSÓRIOS</button>
+    <button class="ghostbtn" data-act="reset">REINICIAR PROGRESSO</button>
+  `);
+};
+const SHOP_ITEMS=[
+  {id:"bowGold",name:"Laço Dourado",desc:"Um laço brilhante para a Ana",price:30},
+  {id:"bowCyan",name:"Laço Ciano",desc:"Laço da cor do mar",price:30},
+  {id:"bowPink",name:"Laço Rosa",desc:"O laço original da Ana",price:0}
+];
+function openShop(){
+  const items=SHOP_ITEMS.map(it=>{
+    const owned=state.owned.includes(it.id)||it.price===0;
+    const eq=state.equipped.bow===it.id;
+    return `<div class="shop-item">
+      <div><div class="name">${it.name}</div><div class="desc">${it.desc}</div></div>
+      ${owned
+        ? (eq?`<button disabled>EQUIPADO</button>`:`<button data-act="buy" data-id="${it.id}">USAR</button>`)
+        : `<button data-act="buy" data-id="${it.id}">🪙 ${it.price}</button>`}
+    </div>`;
+  }).join("");
+  openPanel("LOJA DE ACESSÓRIOS",`
+    <p class="muted">Use suas moedas para deixar a Ana ainda mais bonita!</p>
+    ${items}
+    <button class="ghostbtn" id="shopBack">VOLTAR</button>
+  `);
+  $("panelBody").querySelector("#shopBack").onclick=()=>$("bag").onclick();
+}
+function buyAccessory(id){
+  const it=SHOP_ITEMS.find(x=>x.id===id);if(!it)return;
+  if(!state.owned.includes(id)&&it.price>0){
+    if(state.coins<it.price){toast("Moedas insuficientes!");sfx("wrong");return}
+    state.coins-=it.price;state.owned.push(id);
+    toast("Comprado! -"+it.price+" moedas");
+  }
+  if(accessories[id])accessories[id].apply();
+  state.equipped.bow=id;
+  save();openShop();
+}
+
+/* ============================================================
+   TRACE ENGINE v2 — ordem e direção dos traços
+   ============================================================ */
+function samplePolyline(points,step){
+  const out=[];
+  for(let i=0;i<points.length-1;i++){
+    const [x1,y1]=points[i],[x2,y2]=points[i+1];
+    const dist=Math.hypot(x2-x1,y2-y1);
+    const n=Math.max(1,Math.ceil(dist/step));
+    for(let j=0;j<=n;j++){const t=j/n;out.push([x1+(x2-x1)*t,y1+(y2-y1)*t])}
+  }
+  return out;
+}
+const TraceEngine={
+  active:false,success:false,drawing:false,
+  letter:null,word:null,emoji:null,sound:null,
+  strokeData:[],currentStroke:0,strokeProgress:0,reverseProgress:0,strokeDir:"fwd",
+  finger:[],size:320,ctx:null,onSuccess:null,
+  raf:0,PAD_FRAC:0.14,TOL:0.10,START_TOL:0.17,MIN_COVER:0.85,
+
+  open(opts){
+    if(!soundOn)setSound(true);
+    this.active=true;this.success=false;this.drawing=false;
+    this.letter=opts.letter;this.word=opts.word;this.emoji=opts.emoji;this.sound=opts.sound||opts.letter;
+    this.onSuccess=opts.onSuccess||null;
+    this.currentStroke=0;this.strokeProgress=0;this.reverseProgress=0;this.strokeDir="fwd";
+    this.finger=[];
+    this.strokeData=(opts.strokes||[]).map(poly=>{
+      const pts=samplePolyline(poly,0.02);
+      const loop=pts.length>3&&Math.hypot(pts[0][0]-pts[pts.length-1][0],pts[0][1]-pts[pts.length-1][1])<0.1;
+      const forward=pts.map(([x,y])=>({x,y}));
+      const reverse=loop?forward.slice().reverse():null;
+      return {points:forward,reverse,loop};
+    });
+    const titleBase=opts.title||"ESCREVA";
+    $("traceTitle").innerHTML=`${titleBase} <b>${opts.letter}</b>`;
+    $("traceWord").innerHTML=`<span class="emoji">${opts.emoji||""}</span><span>${opts.letter} de ${opts.word||""}</span>`;
+    $("traceResult").innerHTML="";
+    $("traceHint").textContent="Passe o dedo por cima dos pontinhos, na ordem";
+    this.renderStrokeDots();
+    $("trace").classList.add("open");
+    joy={x:0,y:0};joyId=null;nub.style.transform="translate(-50%,-50%)";
+    requestAnimationFrame(()=>this.resize());
+    setTimeout(()=>{if(soundOn)speak(this.sound,0.66)},450);
+    this.loop();
+  },
+  renderStrokeDots(){
+    const el=$("traceStrokes");if(!el)return;
+    el.innerHTML=this.strokeData.map((_,i)=>`<i class="${i<this.currentStroke?"on":i===this.currentStroke?"cur":""}"></i>`).join("");
+  },
+  close(){
+    this.active=false;this.drawing=false;
+    $("trace").classList.remove("open");
+    try{speechSynthesis.cancel()}catch(e){}
+  },
+  resize(){
+    const stage=document.querySelector(".trace-stage");if(!stage)return;
+    const rect=stage.getBoundingClientRect();
+    const size=Math.max(160,Math.min(rect.width,rect.height,540));
+    const canvas=$("traceCanvas");const dpr=Math.min(devicePixelRatio,2);
+    canvas.style.width=size+"px";canvas.style.height=size+"px";
+    canvas.width=Math.round(size*dpr);canvas.height=Math.round(size*dpr);
+    const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.ctx=ctx;this.size=size;this.redraw();
+  },
+  toCanvas(nx,ny){const s=this.size,p=s*this.PAD_FRAC;return [p+nx*(s-2*p),p+ny*(s-2*p)]},
+  redraw(){
+    if(!this.ctx)return;
+    const s=this.size,ctx=this.ctx;
+    ctx.clearRect(0,0,s,s);
+    const dotR=s*0.017;
+    const stroke=this.strokeData[this.currentStroke];
+    for(let i=0;i<this.strokeData.length;i++){
+      const st=this.strokeData[i];
+      const isPast=i<this.currentStroke;
+      const isCur=i===this.currentStroke;
+      const coveredCount=isPast?st.points.length:isCur?(this.strokeDir==="rev"?this.reverseProgress:this.strokeProgress):0;
+      const pts=(isCur&&this.strokeDir==="rev"&&st.loop)?st.reverse:st.points;
+      for(let j=0;j<pts.length;j++){
+        const [cx,cy]=this.toCanvas(pts[j].x,pts[j].y);
+        ctx.beginPath();ctx.arc(cx,cy,dotR,0,Math.PI*2);
+        ctx.fillStyle=j<coveredCount?"#ffd36b":isCur?"rgba(105,240,224,.5)":"rgba(105,240,224,.22)";
+        ctx.fill();
+      }
+    }
+    if(this.finger.length>1){
+      ctx.beginPath();ctx.strokeStyle="rgba(255,255,255,.30)";ctx.lineWidth=s*0.05;ctx.lineCap="round";ctx.lineJoin="round";
+      this.finger.forEach(([fx,fy],i)=>{const [cx,cy]=this.toCanvas(fx,fy);if(i===0)ctx.moveTo(cx,cy);else ctx.lineTo(cx,cy)});
+      ctx.stroke();
+    }
+    if(!this.success&&stroke){
+      const pts=(this.strokeDir==="rev"&&stroke.loop&&this.reverseProgress>0)?stroke.reverse:stroke.points;
+      const prog=this.strokeDir==="rev"?this.reverseProgress:this.strokeProgress;
+      const target=pts[Math.min(prog,pts.length-1)];
+      if(target){
+        const [cx,cy]=this.toCanvas(target.x,target.y);
+        const pulse=0.5+0.5*Math.sin(performance.now()/320);
+        ctx.beginPath();ctx.arc(cx,cy,s*0.034*(1+pulse*0.45),0,Math.PI*2);
+        ctx.strokeStyle="rgba(255,211,107,"+(0.35+pulse*0.55)+")";ctx.lineWidth=s*0.012;ctx.stroke();
+      }
+    }
+    if(this.success){
+      ctx.beginPath();ctx.strokeStyle="rgba(255,211,107,.32)";ctx.lineWidth=s*0.09;ctx.lineCap="round";ctx.lineJoin="round";
+      for(const st of this.strokeData)for(const p of st.points){
+        const [cx,cy]=this.toCanvas(p.x,p.y);ctx.moveTo(cx,cy);ctx.lineTo(cx+0.01,cy);
+      }
+      ctx.stroke();
+    }
+  },
+  loop(){if(!this.active)return;this.redraw();this.raf=requestAnimationFrame(()=>this.loop())},
+
+  processPoint(nx,ny){
+    if(this.success)return;
+    const stroke=this.strokeData[this.currentStroke];
+    if(!stroke)return;
+    const advance=(pts,prog)=>{
+      if(prog===0){
+        if(Math.hypot(pts[0].x-nx,pts[0].y-ny)>this.START_TOL)return prog;
+      }
+      const winEnd=Math.min(pts.length,prog+14);
+      let best=prog,bestDist=Infinity;
+      for(let i=prog;i<winEnd;i++){
+        const d=Math.hypot(pts[i].x-nx,pts[i].y-ny);
+        if(d<bestDist){bestDist=d;best=i}
+      }
+      return (bestDist<=this.TOL&&best>prog)?best:prog;
+    };
+    const fwd=advance(stroke.points,this.strokeProgress);
+    let rev=0;
+    if(stroke.loop&&stroke.reverse)rev=advance(stroke.reverse,this.reverseProgress);
+    let active,pts;
+    if(stroke.loop&&rev>fwd){
+      this.reverseProgress=rev;this.strokeDir="rev";active=rev;pts=stroke.reverse;
+    }else{
+      this.strokeProgress=fwd;if(stroke.loop)this.strokeDir="fwd";active=fwd;pts=stroke.points;
+    }
+    if(active>=pts.length*this.MIN_COVER||active>=pts.length-1){
+      this.currentStroke++;
+      this.strokeProgress=0;this.reverseProgress=0;this.strokeDir="fwd";
+      this.renderStrokeDots();
+      if(this.currentStroke>=this.strokeData.length){this.success=true;this.onTraceSuccess();}
+    }
+  },
+  addFinger(clientX,clientY){
+    const canvas=$("traceCanvas");const r=canvas.getBoundingClientRect();
+    const cx=clientX-r.left,cy=clientY-r.top;const s=this.size,p=s*this.PAD_FRAC;
+    const nx=(cx-p)/(s-2*p),ny=(cy-p)/(s-2*p);
+    if(nx<-0.12||nx>1.12||ny<-0.12||ny>1.12)return;
+    const prev=this.finger.length?this.finger[this.finger.length-1]:[nx,ny];
+    this.finger.push([nx,ny]);
+    const dist=Math.hypot(nx-prev[0],ny-prev[1]);
+    const steps=Math.max(1,Math.ceil(dist/0.02));
+    for(let k=0;k<=steps;k++){
+      const t=k/steps;
+      this.processPoint(prev[0]+(nx-prev[0])*t,prev[1]+(ny-prev[1])*t);
+      if(this.success)return;
+    }
+  },
+  onTraceSuccess(){
+    sfx("win");clapSound();
+    speak(this.sound,0.66);
+    setTimeout(()=>speak((this.word||"").toLowerCase(),0.68),620);
+    $("traceResult").innerHTML=`🎉 Muito bem! Você escreveu <b>${this.letter}</b>!`;
+    $("traceHint").textContent="";
+    if(this.onSuccess)this.onSuccess();
+    const btn=document.createElement("button");
+    btn.className="bigbtn";btn.style.maxWidth="340px";btn.textContent="CONTINUAR ➜";
+    btn.onclick=()=>this.close();
+    setTimeout(()=>$("traceResult").appendChild(btn),650);
+  }
+};
+const traceCanvas=$("traceCanvas");
+traceCanvas.addEventListener("pointerdown",e=>{
+  if(!TraceEngine.active||TraceEngine.success)return;
+  e.preventDefault();traceCanvas.setPointerCapture(e.pointerId);
+  TraceEngine.drawing=true;TraceEngine.finger=[];
+  TraceEngine.addFinger(e.clientX,e.clientY);
+});
+traceCanvas.addEventListener("pointermove",e=>{
+  if(!TraceEngine.active||!TraceEngine.drawing||TraceEngine.success)return;
+  e.preventDefault();TraceEngine.addFinger(e.clientX,e.clientY);
+});
+function traceUp(){TraceEngine.drawing=false}
+traceCanvas.addEventListener("pointerup",traceUp);
+traceCanvas.addEventListener("pointercancel",traceUp);
+$("traceClose").onclick=()=>TraceEngine.close();
+$("traceSound").onclick=()=>{
+  if(!soundOn)setSound(true);
+  speak(TraceEngine.sound||"",0.66);
+  setTimeout(()=>speak((TraceEngine.word||"").toLowerCase(),0.68),620);
+};
+window.addEventListener("resize",()=>{if(TraceEngine.active)TraceEngine.resize()});
+
+/* ============================================================
+   ATIVIDADES — registro único
+   ============================================================ */
+const ACTIVITIES={};
+function registerActivity(id,def){ACTIVITIES[id]=Object.assign({id},def)}
+
+/* 1. VOGAL */
+registerActivity("vowel",{
+  title:"ENCONTRE A VOGAL",
+  open(vp){
+    if(!state.vowelsFound.includes(vp.letter)){state.vowelsFound.push(vp.letter);save();updateVowelHud();}
+    TraceEngine.open({
+      letter:vp.letter,sound:vp.def.sound,word:vp.def.word,emoji:vp.def.emoji,
+      strokes:vp.def.strokes,title:"ESCREVA A VOGAL",
+      onSuccess:()=>{
+        const first=!state.vowelsTraced.includes(vp.letter);
+        if(first){
+          state.vowelsTraced.push(vp.letter);state.coins+=20;state.stars++;
+          recordSkill("letters",vp.letter,true);
+          save();updateVowelHud();
+        }
+        vp.active=false;vp.group.visible=false;
+        toast(`⭐ Letra ${vp.letter} aprendida! +20 moedas`);
+        checkVowelComplete();
+      }
+    });
+  }
+});
+
+/* 2. CONTAGEM */
+registerActivity("counting",{
+  title:"CASA DOS NÚMEROS",
+  open(){
+    const n=1+Math.floor(Math.random()*5);
+    const emoji=["🐟","🐠","🐡"][Math.floor(Math.random()*3)];
+    let counted=0;
+    openPanel("CASA DOS NÚMEROS",`
+      <p class="muted" style="text-align:center">Toque em cada peixinho para contar. Depois escreva o número!</p>
+      <div class="count-grid" id="countGrid"></div>
+      <div class="wordtarget" id="countDisplay">0</div>
+      <button class="bigbtn" id="countDone" disabled>ESCREVER O NÚMERO</button>
+    `);
+    const body=$("panelBody");
+    const grid=body.querySelector("#countGrid");
+    const display=body.querySelector("#countDisplay");
+    const doneBtn=body.querySelector("#countDone");
+    for(let i=0;i<n;i++){
+      const btn=document.createElement("button");
+      btn.className="count-item";btn.textContent=emoji;
+      btn.onclick=()=>{
+        if(btn.classList.contains("counted"))return;
+        btn.classList.add("counted");counted++;
+        display.textContent=counted;
+        if(!soundOn)setSound(true);
+        speak(String(counted),0.82);sfx("collect");
+        if(counted===n){doneBtn.disabled=false;toast("Muito bem! Agora escreva o número "+n+".")}
+      };
+      grid.appendChild(btn);
+    }
+    doneBtn.onclick=()=>{
+      closePanel();
+      TraceEngine.open({
+        letter:String(n),sound:String(n),word:`${n} ${emoji}`,emoji,
+        strokes:DIGITS[n].strokes,title:"ESCREVA O NÚMERO",
+        onSuccess:()=>{
+          const first=!(state.skills.numbers.perNumber&&state.skills.numbers.perNumber[n]&&state.skills.numbers.perNumber[n].s>0);
+          recordSkill("numbers",String(n),true);
+          state.coins+=15;state.stars++;save();
+          toast(`Número ${n} aprendido! +15 moedas`);
+        }
+      });
+    };
+  }
+});
+
+/* 3. SAÚDE */
+registerActivity("health",{
+  title:"CASA DA SAÚDE",
+  open(){
+    let step=0;
+    const steps=[
+      {id:"molhar",emoji:"💧",label:"MOLHAR A ESCOVA",say:"Molhar a escova"},
+      {id:"pasta",emoji:"🪥",label:"COLOCAR PASTA",say:"Colocar pasta"},
+      {id:"escovar",emoji:"🦷",label:"ESCOVAR OS DENTES",say:"Escovar os dentes"},
+      {id:"enxaguar",emoji:"🚿",label:"ENXAGUAR",say:"Enxaguar"}
+    ];
+    const finish=()=>{
+      openPanel("CASA DA SAÚDE",`
+        <div class="wordemoji">🦷✨</div>
+        <p style="text-align:center">Muito bem! Seus dentes estão limpos e brilhantes!</p>
+        <button class="bigbtn" id="healthDone">CONTINUAR</button>
+      `);
+      $("panelBody").querySelector("#healthDone").onclick=closePanel;
+      recordSkill("hygiene",null,true);
+      state.coins+=20;state.stars++;save();
+      toast("Dentes limpos! +20 moedas");sfx("win");
+      speak("Parabéns! Seus dentes estão limpos!",0.82);
+    };
+    const render=()=>{
+      if(step>=steps.length){finish();return}
+      const s=steps[step];
+      if(s.id==="escovar"){
+        openPanel("CASA DA SAÚDE",`
+          <div class="wordemoji">🦷</div>
+          <p style="text-align:center">Esfregue o dedo de um lado para o outro para escovar!</p>
+          <div class="brush-area" id="brushArea">
+            <span class="brush-emoji">🪥</span>
+            <div class="brush-progress"><i id="brushProgress"></i></div>
+          </div>
+          <p class="muted" id="brushCount" style="text-align:center">0%</p>
+        `);
+        setupBrushing(()=>{step++;render()});
+      }else{
+        openPanel("CASA DA SAÚDE",`
+          <div class="wordemoji">${s.emoji}</div>
+          <p style="text-align:center">${s.say}</p>
+          <button class="bigbtn" id="healthNext">${s.label}</button>
+        `);
+        $("panelBody").querySelector("#healthNext").onclick=()=>{
+          if(!soundOn)setSound(true);speak(s.say,0.82);sfx("tap");
+          step++;render();
+        };
+      }
+    };
+    render();
+  }
+});
+function setupBrushing(onDone){
+  const area=$("brushArea"),progress=$("brushProgress"),countEl=$("brushCount");
+  let brushes=0,lastX=null,lastDir=0,done=false;const TARGET=10;
+  const onMove=(clientX)=>{
+    if(done)return;
+    const r=area.getBoundingClientRect();
+    const x=(clientX-r.left)/r.width;
+    if(lastX!==null){
+      const dx=x-lastX;const dir=Math.sign(dx);
+      if(Math.abs(dx)>0.08&&dir!==0&&dir!==lastDir){
+        brushes++;lastDir=dir;sfx("brush");
+        const pct=Math.min(100,Math.round(brushes/TARGET*100));
+        progress.style.width=pct+"%";countEl.textContent=pct+"%";
+        if(brushes>=TARGET){done=true;sfx("win");toast("Muito bem! Dentes escovados!");setTimeout(onDone,400)}
+      }
+    }
+    lastX=x;
+  };
+  const down=e=>{area.setPointerCapture(e.pointerId);lastX=null;onMove(e.clientX)};
+  const move=e=>{if(!done)onMove(e.clientX)};
+  area.addEventListener("pointerdown",down);
+  area.addEventListener("pointermove",move);
+  const cleanup=()=>{area.removeEventListener("pointerdown",down);area.removeEventListener("pointermove",move)};
+  area.addEventListener("pointerup",cleanup,{once:true});
+  area.addEventListener("pointercancel",cleanup,{once:true});
+}
+
+/* 4. BATER SÍLABAS — na Casa da Música */
+let g3=null;
+registerActivity("music",{
+  title:"CASA DA MÚSICA",
+  open(){
+    const item=pickWord(2,4);
+    g3={item,count:0,answered:false};
+    openPanel("CASA DA MÚSICA · BATA AS SÍLABAS",`
+      <div class="wordemoji">${item.e}</div>
+      <p class="muted" style="text-align:center">Ouça a palavra e bata <b>uma palma para cada sílaba</b>. Depois confira!</p>
+      <button class="ghostbtn" data-act="say" data-text="${item.w.toLowerCase()}">🔊 OUVIR A PALAVRA</button>
+      <button class="clapbig" id="clapBtn">👏 BATER PALMA</button>
+      <div class="wordtarget" id="clapCount">0</div>
+      <button class="bigbtn" id="checkBtn">CONFERIR</button>
+      <p class="muted" id="g3hint"></p>
+    `);
+    const body=$("panelBody");
+    const countEl=body.querySelector("#clapCount"),hintEl=body.querySelector("#g3hint");
+    body.querySelector("#clapBtn").onclick=()=>{
+      if(g3.answered)return;
+      g3.count++;clapSound();countEl.innerHTML=`👏 ${g3.count}`;
+    };
+    body.querySelector("#checkBtn").onclick=()=>{
+      if(g3.answered||g3.count===0)return;
+      if(g3.count===g3.item.s.length){
+        g3.answered=true;
+        hintEl.innerHTML=`🎉 Isso! <b>${g3.item.w}</b> tem <b>${g3.item.s.length}</b> sílabas: ${g3.item.s.join(" - ")}`;
+        if(!soundOn)setSound(true);
+        g3.item.s.forEach((s,i)=>setTimeout(()=>speak(s,0.62),i*520));
+        if(!state.learned.includes(g3.item.w))state.learned.push(g3.item.w);
+        recordSkill("syllables",null,true);
+        state.coins+=5;state.stars++;save();
+        toast("⭐ Você contou certinho! +5 moedas");sfx("win");
+        const next=document.createElement("button");
+        next.className="bigbtn";next.textContent="OUTRA PALAVRA ➜";next.onclick=()=>ACTIVITIES.music.open();
+        body.appendChild(next);
+      }else{
+        g3.count=0;countEl.innerHTML="0";sfx("wrong");recordSkill("syllables",null,false);
+        hintEl.textContent="Ops! Conte de novo, devagar.";
+        toast("Ouça a palavra e tente outra vez.");
+        if(!soundOn)setSound(true);speak(g3.item.w.toLowerCase(),0.62);
+      }
+    };
+  }
+});
+
+/* 5. MONTAR PALAVRA — restaurante */
+let g1=null;
+registerActivity("wordBuild",{
+  title:"SIRI DE QUEIJO",
+  open(){
+    const item=pickWord(2,4);
+    const order=item.s.map((s,i)=>({s,i}));
+    g1={item,shuffled:shuffle(order),idx:0};
+    const slots=item.s.map(()=>`<div class="slot"></div>`).join("");
+    const tiles=g1.shuffled.map((o,k)=>`<button class="tile" data-k="${k}">${o.s}</button>`).join("");
+    openPanel("SIRI DE QUEIJO · MONTE A PALAVRA",`
+      <div class="wordemoji">${item.e}</div>
+      <p class="muted" style="text-align:center">Ouça a palavra e toque nas sílabas na ordem certa.</p>
+      <div class="slots" id="g1slots">${slots}</div>
+      <button class="ghostbtn" data-act="say" data-text="${item.w.toLowerCase()}">🔊 OUVIR A PALAVRA</button>
+      <div class="tiles" id="g1tiles">${tiles}</div>
+      <p class="muted" id="g1hint">Toque na 1ª sílaba.</p>
+    `);
+    const body=$("panelBody");
+    body.querySelector("#g1tiles").addEventListener("click",e=>{
+      const btn=e.target.closest(".tile");if(!btn||btn.disabled)return;
+      const o=g1.shuffled[+btn.dataset.k];
+      if(o.i!==g1.idx){btn.classList.add("no");sfx("wrong");recordSkill("words",null,false);setTimeout(()=>btn.classList.remove("no"),500);toast("Ops! Essa sílaba vem depois.");return}
+      btn.classList.add("ok");btn.disabled=true;
+      const slot=body.querySelectorAll("#g1slots .slot")[g1.idx];
+      slot.textContent=o.s;slot.classList.add("filled");
+      if(!soundOn)setSound(true);speak(o.s,0.66);
+      g1.idx++;
+      if(g1.idx===g1.item.s.length){
+        body.querySelector("#g1hint").innerHTML=`🎉 Muito bem! <b>${g1.item.w}</b> = ${g1.item.s.join(" - ")}`;
+        setTimeout(()=>speak(g1.item.w.toLowerCase(),0.68),500);
+        if(!state.learned.includes(g1.item.w))state.learned.push(g1.item.w);
+        recordSkill("words",null,true);
+        state.coins+=5;state.stars++;save();
+        toast("⭐ Palavra montada! +5 moedas");sfx("win");
+        const next=document.createElement("button");
+        next.className="bigbtn";next.textContent="PRÓXIMA PALAVRA ➜";next.onclick=()=>ACTIVITIES.wordBuild.open();
+        body.appendChild(next);
+      }else body.querySelector("#g1hint").textContent=`Agora toque na ${g1.idx+1}ª sílaba.`;
+    });
+  }
+});
+
+/* 6. SÍLABA QUE FALTA — pizzaria */
+registerActivity("missingSyllable",{
+  title:"PIZZARIA",
+  open(){
+    const item=pickWord(2,4);
+    const hideIdx=Math.floor(Math.random()*item.s.length);
+    const correct=item.s[hideIdx];
+    const options=shuffle([correct,...pickDistractors(correct,2)]);
+    const slots=item.s.map((s,i)=>i===hideIdx?`<div class="slot" id="g2slot">?</div>`:`<div class="slot filled">${s}</div>`).join("");
+    const tiles=options.map(o=>`<button class="tile" data-v="${o}">${o}</button>`).join("");
+    openPanel("PIZZARIA · QUAL SÍLABA FALTA?",`
+      <div class="wordemoji">${item.e}</div>
+      <p class="muted" style="text-align:center">Ouça a palavra e descubra a sílaba que está faltando.</p>
+      <div class="slots">${slots}</div>
+      <button class="ghostbtn" data-act="say" data-text="${item.w.toLowerCase()}">🔊 OUVIR A PALAVRA</button>
+      <div class="tiles" id="g2tiles">${tiles}</div>
+      <p class="muted" id="g2hint"></p>
+    `);
+    const body=$("panelBody");let done=false;
+    body.querySelector("#g2tiles").addEventListener("click",e=>{
+      const btn=e.target.closest(".tile");if(!btn||done)return;
+      if(btn.dataset.v!==correct){btn.classList.add("no");sfx("wrong");recordSkill("syllables",null,false);setTimeout(()=>btn.classList.remove("no"),500);toast("Não é essa. Ouça de novo!");return}
+      done=true;btn.classList.add("ok");
+      const slot=body.querySelector("#g2slot");slot.textContent=correct;slot.classList.add("filled");
+      if(!soundOn)setSound(true);speak(correct,0.66);
+      body.querySelector("#g2hint").innerHTML=`🎉 <b>${item.w}</b> = ${item.s.join(" - ")}`;
+      setTimeout(()=>speak(item.w.toLowerCase(),0.68),500);
+      if(!state.learned.includes(item.w))state.learned.push(item.w);
+      recordSkill("syllables",null,true);
+      state.coins+=5;state.stars++;save();
+      toast("⭐ Sílaba certa! +5 moedas");sfx("win");
+      const next=document.createElement("button");
+      next.className="bigbtn";next.textContent="OUTRA PALAVRA ➜";next.onclick=()=>ACTIVITIES.missingSyllable.open();
+      body.appendChild(next);
+    });
+  }
+});
+function pickWord(minS=2,maxS=4,preferNew=true){
+  let pool=WORDS.filter(w=>w.s.length>=minS&&w.s.length<=maxS);
+  if(preferNew){const fresh=pool.filter(w=>!state.learned.includes(w.w));if(fresh.length)pool=fresh}
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function pickDistractors(correct,n){
+  const all=[...new Set(WORDS.flatMap(w=>w.s))].filter(s=>s!==correct);
+  const near=all.filter(s=>Math.abs(s.length-correct.length)<=1);
+  const pool=near.length>=n?near:all;
+  return shuffle(pool).slice(0,n);
+}
+
+/* 7. BIBLIOTECA */
+registerActivity("library",{
+  title:"BIBLIOTECA",
+  open(){
+    const list=WORDS.slice(0,24).map(w=>`<button class="tile" data-lib="${w.w}">${w.e} ${w.w}</button>`).join("");
+    openPanel("BIBLIOTECA DO FUNDO DO MAR",`
+      <p class="muted">Toque em uma palavra para ouvir e ver as sílabas.</p>
+      <div class="tiles" id="libGrid">${list}</div>
+      <div class="wordtarget" id="libOut" style="font-size:20px;letter-spacing:.08em;margin-top:14px">—</div>
+    `);
+    const body=$("panelBody");
+    body.querySelector("#libGrid").addEventListener("click",e=>{
+      const btn=e.target.closest("[data-lib]");if(!btn)return;
+      const w=WORDS.find(x=>x.w===btn.dataset.lib);if(!w)return;
+      if(!soundOn)setSound(true);speak(w.w.toLowerCase(),0.74);
+      body.querySelector("#libOut").innerHTML=`${w.e} ${w.s.join(" · ")}`;
+    });
+  }
+});
+
+/* ============================================================
+   NILO — fio condutor
+   ============================================================ */
+function talkNPC(){
+  const done=state.vowelsTraced.length>=5;
+  if(done){
+    openPanel("NILO — PROFESSOR DA PRAÇA",`
+      <p>“Uau, Ana! Você aprendeu todas as vogais! Agora pode visitar a <b>Casa dos Números</b> e a <b>Casa da Saúde</b>.”</p>
+      <div class="recipe"><span>🏆 Aventura das Vogais completa</span><span>🔤 A E I O U</span></div>
+      <button class="bigbtn" id="npcClap">👏 BATER SÍLABAS</button>
+      <button class="ghostbtn" id="npcListen">🔊 OUVIR NILO</button>
+    `);
+  }else{
+    openPanel("NILO — PROFESSOR DA PRAÇA",`
+      <p>“Oi, Ana! Tenho uma missão especial: <b>A Aventura das Vogais</b>!”</p>
+      <p>“Encontre as <b>5 vogais</b> pela cidade: <b>A, E, I, O e U</b>. Quando achar uma, ouça o som e escreva com o dedo!”</p>
+      <div class="recipe"><span>🔤 A E I O U</span><span>📍 siga a bússola</span><span>✍️ ordem dos traços</span></div>
+      <button class="bigbtn" id="npcStart">🔍 VAMOS COMEÇAR!</button>
+      <button class="ghostbtn" id="npcClap">👏 BATER SÍLABAS</button>
+      <button class="ghostbtn" id="npcListen">🔊 OUVIR A MISSÃO</button>
+    `);
+  }
+  const body=$("panelBody");
+  body.querySelector("#npcClap").onclick=()=>ACTIVITIES.music.open();
+  body.querySelector("#npcListen").onclick=()=>{
+    if(!soundOn)setSound(true);
+    speak("Oi Ana! Encontre as vogais A, E, I, O e U pela cidade. Siga a bússola dourada!",0.82);
+  };
+  const start=body.querySelector("#npcStart");
+  if(start)start.onclick=()=>{closePanel();toast("🔍 Siga a bússola dourada até a próxima vogal!")};
+}
+function checkVowelComplete(){
+  if(state.vowelsTraced.length>=5){
+    setTimeout(()=>{
+      openPanel("MISSÃO CONCLUÍDA!",`
+        <div class="wordemoji">🏆</div>
+        <p style="text-align:center">“<b>Parabéns, Ana!</b> Você encontrou e escreveu todas as vogais!”</p>
+        <div class="recipe" style="justify-content:center">
+          <span>🔤 A E I O U</span><span>⭐ ${state.stars}</span><span>🪙 ${state.coins}</span>
+        </div>
+        <button class="bigbtn" id="doneBtn">CONTINUAR EXPLORANDO</button>
+      `);
+      $("panelBody").querySelector("#doneBtn").onclick=closePanel;
+      speak("Parabéns! Você completou a aventura das vogais!",0.82);
+    },900);
+  }
+}
+
+/* ============================================================
+   BÚSSOLA
+   ============================================================ */
+const compassEl=$("compass"),compassArrow=$("compassArrow");
+function getNextObjective(){
+  const uncollected=vowelPickups.filter(v=>v.active);
+  if(uncollected.length){
+    return uncollected.reduce((a,b)=>distanceXZ(player.position,a.group.position)<distanceXZ(player.position,b.group.position)?a:b).group.position;
+  }
+  if(!state.skills.numbers||state.skills.numbers.successes<3)return countHouse.position;
+  if(!state.skills.hygiene||state.skills.hygiene.successes<1)return healthHouse.position;
+  return null;
+}
+function updateCompass(){
+  const pos=getNextObjective();
+  if(!pos){compassEl.classList.add("done");compassArrow.textContent="✓";compassArrow.style.transform="rotate(0rad)";return}
+  compassEl.classList.remove("done");compassArrow.textContent="↑";
+  const dx=pos.x-player.position.x,dz=pos.z-player.position.z;
+  const fComp=-dx*Math.sin(yaw)-dz*Math.cos(yaw);
+  const rComp=dx*Math.cos(yaw)-dz*Math.sin(yaw);
+  const angle=Math.atan2(rComp,fComp);
+  compassArrow.style.transform=`rotate(${angle}rad)`;
+}
+
+/* ============================================================
+   INTERAÇÃO
+   ============================================================ */
+function distanceXZ(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
+const CENTER=new THREE.Vector3(0,0,0);
+const TARGETS=[
+  {kind:"npc",pos:()=>npc.position},
+  {kind:"restaurant",pos:()=>restaurant.position,activity:"wordBuild"},
+  {kind:"pizzeria",pos:()=>pizzeria.position,activity:"missingSyllable"},
+  {kind:"library",pos:()=>CENTER,activity:"library"},
+  {kind:"countHouse",pos:()=>countHouse.position,activity:"counting"},
+  {kind:"healthHouse",pos:()=>healthHouse.position,activity:"health"},
+  {kind:"musicHouse",pos:()=>musicHouse.position,activity:"music"}
+];
+function nearestTarget(){
+  let best=null,dist=4.6;
+  for(const t of TARGETS){
+    const d=distanceXZ(player.position,t.pos());
+    if(d<dist){dist=d;best={kind:t.kind,d,activity:t.activity}}
+  }
+  for(const p of pickups)if(p.active){
+    const d=distanceXZ(player.position,p.group.position);
+    if(d<dist){dist=d;best={kind:"pickup",d,obj:p}}
+  }
+  for(const vp of vowelPickups)if(vp.active){
+    const d=distanceXZ(player.position,vp.group.position);
+    if(d<dist){dist=d;best={kind:"vowel",d,obj:vp}}
+  }
+  return best;
+}
+const LABELS={npc:"CONVERSAR",restaurant:"MONTE A PALAVRA",pizzeria:"SÍLABA QUE FALTA",library:"BIBLIOTECA",countHouse:"CONTAR",healthHouse:"SAÚDE",musicHouse:"BATER SÍLABAS",pickup:"COLETAR",vowel:"ENCONTREI!"};
+function interact(){
+  sfx("tap");
+  if($("panel").classList.contains("open"))return;
+  if(TraceEngine.active)return;
+  const t=nearestTarget();
+  if(!t){toast("Chegue mais perto de alguém ou de algum lugar.");return}
+  if(t.kind==="npc")return talkNPC();
+  if(t.kind==="vowel")return ACTIVITIES.vowel.open(t.obj);
+  if(t.kind==="pickup")return collectPickup(t.obj);
+  if(t.activity&&ACTIVITIES[t.activity])return ACTIVITIES[t.activity].open();
+}
+function collectPickup(p){
+  p.active=false;scene.remove(p.group);
+  if(!soundOn)setSound(true);
+  if(p.type==="moeda"){state.coins+=10;speak("moeda",0.8);toast("🪙 +10 moedas!")}
+  else{
+    const name=LETTER_NAMES[p.letter]||p.letter;
+    state.coins+=5;speak(name,0.72);
+    toast(`🔤 Letra ${p.letter} — “${name}”! +5 moedas`);
+  }
+  sfx("collect");save();
+}
+$("interact").onclick=interact;
+window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e")interact()});
+
+/* ============================================================
+   COLISÃO / LOOP
+   ============================================================ */
+const obstacles=[{x:-12,z:-10,r:2.5},{x:13,z:-12,r:2.5},{x:-17,z:11,r:2.5},{x:12,z:9,r:2.7},{x:20,z:-17,r:2.7},{x:0,z:0,r:3.1}];
+function resolveWorld(pos){
+  pos.x=clamp(pos.x,-35,35);pos.z=clamp(pos.z,-35,35);
+  for(const o of obstacles){const dx=pos.x-o.x,dz=pos.z-o.z,d=Math.hypot(dx,dz),min=o.r+.55;if(d<min&&d>.001){pos.x=o.x+dx/d*min;pos.z=o.z+dz/d*min}}
+}
+const clock=new THREE.Clock();
+const desiredCam=new THREE.Vector3(),lookAt=new THREE.Vector3();
+
+function update(dt,t){
+  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  const move=new THREE.Vector3().addScaledVector(right,joy.x).addScaledVector(forward,-joy.y);
+  const moving=move.lengthSq()>.02;
+  if(moving){
+    move.normalize();
+    if(soundOn&&t-lastStepSound>.42){sfx("tap");lastStepSound=t}
+    player.position.addScaledVector(move,5.0*dt);resolveWorld(player.position);
+    const targetRot=Math.atan2(-move.x,-move.z);
+    let diff=Math.atan2(Math.sin(targetRot-avatar.rotation.y),Math.cos(targetRot-avatar.rotation.y));
+    avatar.rotation.y+=diff*Math.min(1,dt*10);
+    walkTime+=dt*10;avatar.position.y=Math.sin(walkTime)*.045;
+  }else avatar.position.y+=(0-avatar.position.y)*Math.min(1,dt*8);
+
+  verticalVelocity-=18*dt;player.position.y+=verticalVelocity*dt;
+  if(player.position.y<0){player.position.y=0;verticalVelocity=0;onGround=true}
+
+  const nTarget=new THREE.Vector3(Math.sin(t*.22)*7-4,0,Math.cos(t*.18)*4-3);
+  npc.position.lerp(nTarget,dt*.22);
+  npc.rotation.y=Math.atan2(-(nTarget.x-npc.position.x),-(nTarget.z-npc.position.z));
+  npc.position.y=Math.sin(t*2)*.06;
+
+  // ANIMAIS: seguem Ana quando perto, senão vagueiam
+  for(const a of animals){
+    const toPlayer=new THREE.Vector3().subVectors(player.position,a.mesh.position);
+    const d=toPlayer.length();
+    if(d<6&&d>1.2){
+      toPlayer.normalize();a.mesh.position.addScaledVector(toPlayer,dt*2.4);
+      a.mesh.rotation.y=Math.atan2(toPlayer.x,toPlayer.z);
+    }else{
+      a.mesh.position.x+=Math.sin(t*.5+a.phase)*dt*.4;
+      a.mesh.position.z+=Math.cos(t*.4+a.phase)*dt*.4;
+    }
+    a.mesh.position.y=a.baseY+Math.sin(t*2+a.phase)*.2;
+  }
+
+  for(const p of pickups)if(p.active){p.group.position.y=p.baseY+Math.sin(t*2+p.phase)*.12;p.group.rotation.y+=dt*.7}
+  for(const vp of vowelPickups)if(vp.active){vp.group.position.y=.95+Math.sin(t*1.6+vp.phase)*.18;vp.group.rotation.y+=dt*.9}
+  for(const b of bubbles){
+    b.position.y+=dt*(.5+(b.position.x%3)*.04);
+    if(b.position.y>16){b.position.y=-1;b.position.x=(Math.random()-.5)*75;b.position.z=(Math.random()-.5)*75}
+  }
+
+  desiredCam.set(player.position.x+Math.sin(yaw)*7.2,player.position.y+3.4+pitch*4.2,player.position.z+Math.cos(yaw)*7.2);
+  camera.position.lerp(desiredCam,1-Math.pow(.001,dt));
+  lookAt.set(player.position.x,player.position.y+1.35,player.position.z);
+  camera.lookAt(lookAt);
+
+  const dRest=distanceXZ(player.position,restaurant.position);
+  const dPizza=distanceXZ(player.position,pizzeria.position);
+  const dLib=distanceXZ(player.position,CENTER);
+  const dCount=distanceXZ(player.position,countHouse.position);
+  const dHealth=distanceXZ(player.position,healthHouse.position);
+  const dMusic=distanceXZ(player.position,musicHouse.position);
+  $("location").textContent=
+    dRest<7?"SIRI DE QUEIJO":dPizza<7?"PIZZARIA":dLib<7?"BIBLIOTECA":
+    dCount<7?"CASA DOS NÚMEROS":dHealth<7?"CASA DA SAÚDE":dMusic<7?"CASA DA MÚSICA":"CIDADE SUBMARINA";
+
+  const target=nearestTarget();
+  $("interact").textContent=target?(LABELS[target.kind]||"INTERAGIR"):"INTERAGIR";
+
+  updateCompass();
+}
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+  if(!$("panel").classList.contains("open")&&!TraceEngine.active)update(dt,t);
+  renderer.render(scene,camera);
+}
+animate();
+window.addEventListener("resize",()=>{
+  camera.aspect=app.clientWidth/app.clientHeight;camera.updateProjectionMatrix();
+  renderer.setSize(app.clientWidth,app.clientHeight);
+});
+setTimeout(()=>toast("Ana chegou à cidade! Siga a bússola dourada e encontre as vogais."),1000);
+</script>
+</body>
+</html>

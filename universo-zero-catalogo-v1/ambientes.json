@@ -2,91 +2,215 @@
   {
     "id": "AMB-001",
     "nome": "Hall de entrada",
-    "descricao": "Entrada do apartamento"
+    "descricao": "Entrada do apartamento",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-002",
     "nome": "Living",
-    "descricao": "Sala de estar"
+    "descricao": "Sala de estar",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-003",
     "nome": "Sala de jantar",
-    "descricao": "Área social"
+    "descricao": "Área social",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-004",
     "nome": "Cozinha",
-    "descricao": "Área de preparo"
+    "descricao": "Área de preparo",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-005",
     "nome": "Varanda gourmet",
-    "descricao": "Área externa"
+    "descricao": "Área externa",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-006",
     "nome": "Suíte máster",
-    "descricao": "Dormitório principal"
+    "descricao": "Dormitório principal",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-007",
     "nome": "Closet",
-    "descricao": "Área de roupas"
+    "descricao": "Área de roupas",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-008",
     "nome": "Banheiro máster",
-    "descricao": "Banheiro principal"
+    "descricao": "Banheiro principal",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-009",
     "nome": "Suíte 2",
-    "descricao": "Dormitório"
+    "descricao": "Dormitório",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-010",
     "nome": "Banheiro suíte 2",
-    "descricao": "Banheiro"
+    "descricao": "Banheiro",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-011",
     "nome": "Suíte 3",
-    "descricao": "Dormitório"
+    "descricao": "Dormitório",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-012",
     "nome": "Banheiro suíte 3",
-    "descricao": "Banheiro"
+    "descricao": "Banheiro",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-013",
     "nome": "Lavabo",
-    "descricao": "Área social"
+    "descricao": "Área social",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-014",
     "nome": "Área de serviço",
-    "descricao": "Lavanderia"
+    "descricao": "Lavanderia",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-015",
     "nome": "Escritório integrado",
-    "descricao": "Ambiente existente ou área adaptada"
+    "descricao": "Ambiente existente ou área adaptada",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-016",
     "nome": "Academia integrada",
-    "descricao": "Ambiente existente ou área adaptada"
+    "descricao": "Ambiente existente ou área adaptada",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-017",
     "nome": "Entretenimento integrado",
-    "descricao": "Living ou ambiente adaptado"
+    "descricao": "Living ou ambiente adaptado",
+    "tipo": "comodo",
+    "realidade": "residencia"
   },
   {
     "id": "AMB-018",
     "nome": "Área técnica",
-    "descricao": "Equipamentos e automação"
+    "descricao": "Equipamentos e automação",
+    "tipo": "comodo",
+    "realidade": "residencia"
+  },
+  {
+    "id": "TER-001",
+    "nome": "Floresta úmida",
+    "descricao": "Mata fechada com muita sombra, madeira e cipós.",
+    "tipo": "territorio",
+    "realidade": "terra"
+  },
+  {
+    "id": "TER-002",
+    "nome": "Margem de rio",
+    "descricao": "Vale úmido com água, fibras abundantes e pouca pedra.",
+    "tipo": "territorio",
+    "realidade": "terra",
+    "bioma_jogo": "rio"
+  },
+  {
+    "id": "TER-003",
+    "nome": "Clareira de borda",
+    "descricao": "Área aberta e plana, com frutas e boa visibilidade.",
+    "tipo": "territorio",
+    "realidade": "terra",
+    "bioma_jogo": "clareira"
+  },
+  {
+    "id": "TER-004",
+    "nome": "Encosta densa",
+    "descricao": "Relevo íngreme, copa fechada, chuva e frio.",
+    "tipo": "territorio",
+    "realidade": "terra",
+    "bioma_jogo": "encosta"
+  },
+  {
+    "id": "NAV-001",
+    "nome": "Casco rachado",
+    "descricao": "Seção aberta da nave, com chapas, vento e frio.",
+    "tipo": "territorio",
+    "realidade": "nave_caida"
+  },
+  {
+    "id": "NAV-002",
+    "nome": "Sala de máquinas",
+    "descricao": "Cabos, baterias e peças; risco de energia solta.",
+    "tipo": "territorio",
+    "realidade": "nave_caida"
+  },
+  {
+    "id": "NAV-003",
+    "nome": "Compartimento de carga",
+    "descricao": "Rações, lonas e caixas de suprimentos.",
+    "tipo": "territorio",
+    "realidade": "nave_caida"
+  },
+  {
+    "id": "NAV-004",
+    "nome": "Destroços externos",
+    "descricao": "Sucata espalhada ao redor da nave.",
+    "tipo": "territorio",
+    "realidade": "nave_caida"
+  },
+  {
+    "id": "ALI-001",
+    "nome": "Floresta fúngica",
+    "descricao": "Fungos gigantes, esporos e luz fraca.",
+    "tipo": "territorio",
+    "realidade": "alienigena"
+  },
+  {
+    "id": "ALI-002",
+    "nome": "Lago de névoa",
+    "descricao": "Névoa fria, gravidade baixa e água estranha.",
+    "tipo": "territorio",
+    "realidade": "alienigena",
+    "bioma_jogo": "nevoa"
+  },
+  {
+    "id": "ALI-003",
+    "nome": "Planície de cristais",
+    "descricao": "Cristais cortantes e energia instável.",
+    "tipo": "territorio",
+    "realidade": "alienigena"
+  },
+  {
+    "id": "ALI-004",
+    "nome": "Cavernas luminosas",
+    "descricao": "Fungos luminosos, umidade e criaturas.",
+    "tipo": "territorio",
+    "realidade": "alienigena"
   }
 ]

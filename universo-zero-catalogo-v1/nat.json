@@ -1,0 +1,1110 @@
+{
+ "grupo": "NAT",
+ "descricao": "Materiais naturais e brutos para sobrevivência (Terra). Proposta V1.0; campos novos: papeis, volume_l, peso_kg; ambientes usam IDs TER-xxx.",
+ "territorios": [
+  {
+   "id": "TER-001",
+   "nome": "Floresta úmida"
+  },
+  {
+   "id": "TER-002",
+   "nome": "Margem de rio"
+  },
+  {
+   "id": "TER-003",
+   "nome": "Clareira de borda"
+  },
+  {
+   "id": "TER-004",
+   "nome": "Encosta densa"
+  }
+ ],
+ "itens": [
+  {
+   "id": "NAT-001",
+   "nome": "Galho reto",
+   "grupo": "NAT",
+   "categoria": "madeira",
+   "papeis": [
+    "Haste"
+   ],
+   "volume_l": 2,
+   "peso_kg": 0.6,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco",
+    "molhado"
+   ],
+   "atividades": [
+    "coletar",
+    "cortar"
+   ]
+  },
+  {
+   "id": "NAT-002",
+   "nome": "Galho verde flexível",
+   "grupo": "NAT",
+   "categoria": "madeira",
+   "papeis": [
+    "Haste flexível"
+   ],
+   "volume_l": 2,
+   "peso_kg": 0.4,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "coletar",
+    "curvar"
+   ]
+  },
+  {
+   "id": "NAT-003",
+   "nome": "Tronco",
+   "grupo": "NAT",
+   "categoria": "madeira",
+   "papeis": [
+    "Estrutura",
+    "Combustível"
+   ],
+   "volume_l": 25,
+   "peso_kg": 12,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco",
+    "molhado"
+   ],
+   "atividades": [
+    "cortar",
+    "carregar"
+   ]
+  },
+  {
+   "id": "NAT-004",
+   "nome": "Galho seco",
+   "grupo": "NAT",
+   "categoria": "madeira",
+   "papeis": [
+    "Combustível"
+   ],
+   "volume_l": 2,
+   "peso_kg": 0.5,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "seco",
+    "molhado"
+   ],
+   "atividades": [
+    "coletar",
+    "queimar"
+   ]
+  },
+  {
+   "id": "NAT-005",
+   "nome": "Gravetos finos",
+   "grupo": "NAT",
+   "categoria": "madeira",
+   "papeis": [
+    "Acendalha",
+    "Haste"
+   ],
+   "volume_l": 1,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "seco",
+    "molhado"
+   ],
+   "atividades": [
+    "coletar",
+    "acender"
+   ]
+  },
+  {
+   "id": "NAT-006",
+   "nome": "Tabuinha seca",
+   "grupo": "NAT",
+   "categoria": "madeira",
+   "papeis": [
+    "Base de atrito"
+   ],
+   "volume_l": 1.5,
+   "peso_kg": 0.4,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "seco",
+    "molhado"
+   ],
+   "atividades": [
+    "coletar",
+    "friccionar"
+   ]
+  },
+  {
+   "id": "NAT-007",
+   "nome": "Pedra comum",
+   "grupo": "NAT",
+   "categoria": "pedra",
+   "papeis": [
+    "Impacto"
+   ],
+   "volume_l": 1,
+   "peso_kg": 1.2,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo"
+   ],
+   "atividades": [
+    "coletar",
+    "bater"
+   ]
+  },
+  {
+   "id": "NAT-008",
+   "nome": "Rocha pesada",
+   "grupo": "NAT",
+   "categoria": "pedra",
+   "papeis": [
+    "Impacto"
+   ],
+   "volume_l": 6,
+   "peso_kg": 9,
+   "ambientes": [
+    "TER-004",
+    "TER-002"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo"
+   ],
+   "atividades": [
+    "carregar",
+    "bater"
+   ]
+  },
+  {
+   "id": "NAT-009",
+   "nome": "Lasca de pedra",
+   "grupo": "NAT",
+   "categoria": "pedra",
+   "papeis": [
+    "Corte"
+   ],
+   "volume_l": 0.3,
+   "peso_kg": 0.2,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "gasto"
+   ],
+   "atividades": [
+    "lascar",
+    "cortar"
+   ]
+  },
+  {
+   "id": "NAT-010",
+   "nome": "Pederneira",
+   "grupo": "NAT",
+   "categoria": "pedra",
+   "papeis": [
+    "Faísca"
+   ],
+   "volume_l": 0.2,
+   "peso_kg": 0.3,
+   "ambientes": [
+    "TER-002",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "gasto"
+   ],
+   "atividades": [
+    "coletar",
+    "acender"
+   ]
+  },
+  {
+   "id": "NAT-011",
+   "nome": "Fibra vegetal",
+   "grupo": "NAT",
+   "categoria": "vegetal",
+   "papeis": [
+    "Ligação"
+   ],
+   "volume_l": 1.5,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "coletar",
+    "trançar"
+   ]
+  },
+  {
+   "id": "NAT-012",
+   "nome": "Cipó",
+   "grupo": "NAT",
+   "categoria": "vegetal",
+   "papeis": [
+    "Ligação",
+    "Haste flexível"
+   ],
+   "volume_l": 2,
+   "peso_kg": 0.3,
+   "ambientes": [
+    "TER-001",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "coletar",
+    "trançar"
+   ]
+  },
+  {
+   "id": "NAT-013",
+   "nome": "Folhas largas",
+   "grupo": "NAT",
+   "categoria": "vegetal",
+   "papeis": [
+    "Cobertura",
+    "Curativo"
+   ],
+   "volume_l": 3,
+   "peso_kg": 0.2,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "coletar",
+    "cobrir"
+   ]
+  },
+  {
+   "id": "NAT-014",
+   "nome": "Folhas de palmeira",
+   "grupo": "NAT",
+   "categoria": "vegetal",
+   "papeis": [
+    "Cobertura"
+   ],
+   "volume_l": 5,
+   "peso_kg": 0.5,
+   "ambientes": [
+    "TER-001",
+    "TER-002"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "coletar",
+    "cobrir"
+   ]
+  },
+  {
+   "id": "NAT-015",
+   "nome": "Musgo seco",
+   "grupo": "NAT",
+   "categoria": "vegetal",
+   "papeis": [
+    "Isolante",
+    "Acendalha"
+   ],
+   "volume_l": 2,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "TER-001",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "seco",
+    "molhado"
+   ],
+   "atividades": [
+    "coletar",
+    "forrar"
+   ]
+  },
+  {
+   "id": "NAT-016",
+   "nome": "Capim seco",
+   "grupo": "NAT",
+   "categoria": "vegetal",
+   "papeis": [
+    "Acendalha",
+    "Isolante"
+   ],
+   "volume_l": 4,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "TER-002",
+    "TER-003"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "seco",
+    "molhado"
+   ],
+   "atividades": [
+    "coletar",
+    "forrar"
+   ]
+  },
+  {
+   "id": "NAT-017",
+   "nome": "Casca de árvore",
+   "grupo": "NAT",
+   "categoria": "vegetal",
+   "papeis": [
+    "Acendalha",
+    "Recipiente"
+   ],
+   "volume_l": 1.5,
+   "peso_kg": 0.2,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "seco",
+    "molhado"
+   ],
+   "atividades": [
+    "descascar",
+    "dobrar"
+   ]
+  },
+  {
+   "id": "NAT-018",
+   "nome": "Resina de árvore",
+   "grupo": "NAT",
+   "categoria": "vegetal",
+   "papeis": [
+    "Selante"
+   ],
+   "volume_l": 0.3,
+   "peso_kg": 0.2,
+   "ambientes": [
+    "TER-001",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "endurecido"
+   ],
+   "atividades": [
+    "coletar",
+    "aquecer"
+   ]
+  },
+  {
+   "id": "NAT-019",
+   "nome": "Carvão",
+   "grupo": "NAT",
+   "categoria": "mineral",
+   "papeis": [
+    "Filtrante",
+    "Combustível"
+   ],
+   "volume_l": 1,
+   "peso_kg": 0.3,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo"
+   ],
+   "atividades": [
+    "moer",
+    "queimar"
+   ]
+  },
+  {
+   "id": "NAT-020",
+   "nome": "Areia",
+   "grupo": "NAT",
+   "categoria": "mineral",
+   "papeis": [
+    "Filtrante"
+   ],
+   "volume_l": 2,
+   "peso_kg": 2.5,
+   "ambientes": [
+    "TER-002"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "seco",
+    "molhado"
+   ],
+   "atividades": [
+    "coletar",
+    "peneirar"
+   ]
+  },
+  {
+   "id": "NAT-021",
+   "nome": "Argila",
+   "grupo": "NAT",
+   "categoria": "mineral",
+   "papeis": [
+    "Selante",
+    "Filtrante"
+   ],
+   "volume_l": 2,
+   "peso_kg": 3,
+   "ambientes": [
+    "TER-002"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "molhado",
+    "seco"
+   ],
+   "atividades": [
+    "coletar",
+    "moldar"
+   ]
+  },
+  {
+   "id": "NAT-022",
+   "nome": "Cabaça seca",
+   "grupo": "NAT",
+   "categoria": "vegetal",
+   "papeis": [
+    "Recipiente"
+   ],
+   "volume_l": 3,
+   "peso_kg": 0.3,
+   "ambientes": [
+    "TER-002",
+    "TER-003"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "seco",
+    "com_agua"
+   ],
+   "atividades": [
+    "coletar",
+    "encher"
+   ]
+  },
+  {
+   "id": "NAT-023",
+   "nome": "Bambu",
+   "grupo": "NAT",
+   "categoria": "vegetal",
+   "papeis": [
+    "Haste",
+    "Recipiente",
+    "Estrutura"
+   ],
+   "volume_l": 8,
+   "peso_kg": 2,
+   "ambientes": [
+    "TER-002",
+    "TER-001"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "cortar",
+    "carregar"
+   ]
+  },
+  {
+   "id": "NAT-024",
+   "nome": "Frutas silvestres",
+   "grupo": "NAT",
+   "categoria": "comida",
+   "papeis": [
+    "Alimento",
+    "Isca"
+   ],
+   "volume_l": 1,
+   "peso_kg": 0.3,
+   "ambientes": [
+    "TER-001",
+    "TER-003"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "estragado"
+   ],
+   "atividades": [
+    "coletar",
+    "comer"
+   ]
+  },
+  {
+   "id": "NAT-025",
+   "nome": "Raízes comestíveis",
+   "grupo": "NAT",
+   "categoria": "comida",
+   "papeis": [
+    "Alimento"
+   ],
+   "volume_l": 1.5,
+   "peso_kg": 0.5,
+   "ambientes": [
+    "TER-001",
+    "TER-003"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "estragado"
+   ],
+   "atividades": [
+    "cavar",
+    "preparar"
+   ]
+  },
+  {
+   "id": "NAT-026",
+   "nome": "Peixe",
+   "grupo": "NAT",
+   "categoria": "comida",
+   "papeis": [
+    "Proteína"
+   ],
+   "volume_l": 2,
+   "peso_kg": 0.8,
+   "ambientes": [
+    "TER-002"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "cozido",
+    "estragado"
+   ],
+   "atividades": [
+    "pescar",
+    "cozinhar"
+   ]
+  },
+  {
+   "id": "NAT-027",
+   "nome": "Pequena caça",
+   "grupo": "NAT",
+   "categoria": "comida",
+   "papeis": [
+    "Proteína"
+   ],
+   "volume_l": 4,
+   "peso_kg": 1.5,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "cozido",
+    "estragado"
+   ],
+   "atividades": [
+    "caçar",
+    "cozinhar"
+   ]
+  },
+  {
+   "id": "NAT-028",
+   "nome": "Insetos comestíveis",
+   "grupo": "NAT",
+   "categoria": "comida",
+   "papeis": [
+    "Proteína",
+    "Isca"
+   ],
+   "volume_l": 0.2,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "TER-001",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "cozido"
+   ],
+   "atividades": [
+    "coletar",
+    "cozinhar"
+   ]
+  },
+  {
+   "id": "NAT-029",
+   "nome": "Ovos de ave",
+   "grupo": "NAT",
+   "categoria": "comida",
+   "papeis": [
+    "Proteína",
+    "Alimento"
+   ],
+   "volume_l": 0.5,
+   "peso_kg": 0.2,
+   "ambientes": [
+    "TER-002",
+    "TER-003"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "cozido",
+    "estragado"
+   ],
+   "atividades": [
+    "coletar",
+    "cozinhar"
+   ]
+  },
+  {
+   "id": "NAT-030",
+   "nome": "Penas",
+   "grupo": "NAT",
+   "categoria": "animal",
+   "papeis": [
+    "Estabilizador"
+   ],
+   "volume_l": 0.5,
+   "peso_kg": 0.02,
+   "ambientes": [
+    "TER-002",
+    "TER-003"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo"
+   ],
+   "atividades": [
+    "coletar",
+    "fixar"
+   ]
+  },
+  {
+   "id": "NAT-031",
+   "nome": "Osso",
+   "grupo": "NAT",
+   "categoria": "animal",
+   "papeis": [
+    "Corte"
+   ],
+   "volume_l": 1,
+   "peso_kg": 0.3,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo"
+   ],
+   "atividades": [
+    "lascar",
+    "cortar"
+   ]
+  },
+  {
+   "id": "NAT-032",
+   "nome": "Couro cru",
+   "grupo": "NAT",
+   "categoria": "animal",
+   "papeis": [
+    "Ligação",
+    "Cobertura"
+   ],
+   "volume_l": 5,
+   "peso_kg": 1.2,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "curtir",
+    "cortar"
+   ]
+  },
+  {
+   "id": "NAT-033",
+   "nome": "Tendão",
+   "grupo": "NAT",
+   "categoria": "animal",
+   "papeis": [
+    "Ligação"
+   ],
+   "volume_l": 0.3,
+   "peso_kg": 0.05,
+   "ambientes": [
+    "TER-001",
+    "TER-002",
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "secar",
+    "trançar"
+   ]
+  },
+  {
+   "id": "NAT-034",
+   "nome": "Casca de erva medicinal",
+   "grupo": "NAT",
+   "categoria": "vegetal",
+   "papeis": [
+    "Antisséptico"
+   ],
+   "volume_l": 0.3,
+   "peso_kg": 0.05,
+   "ambientes": [
+    "TER-001",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "coletar",
+    "preparar"
+   ]
+  },
+  {
+   "id": "NAT-035",
+   "nome": "Erva de fumaça",
+   "grupo": "NAT",
+   "categoria": "vegetal",
+   "papeis": [
+    "Repelente"
+   ],
+   "volume_l": 1,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "TER-003",
+    "TER-004"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "coletar",
+    "queimar"
+   ]
+  },
+  {
+   "id": "NAT-036",
+   "nome": "Água de fonte",
+   "grupo": "NAT",
+   "categoria": "agua",
+   "papeis": [],
+   "volume_l": 1,
+   "peso_kg": 1,
+   "ambientes": [
+    "TER-002"
+   ],
+   "disponibilidade": "terra_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "suja",
+    "fervida",
+    "filtrada"
+   ],
+   "atividades": [
+    "coletar",
+    "purificar",
+    "beber"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,860 @@
+{
+ "grupo": "SUC",
+ "descricao": "Sucata e materiais de uma nave caída (futurista). Proposta V1.0; mesmos campos novos do NAT.",
+ "territorios": [
+  {
+   "id": "NAV-001",
+   "nome": "Casco rachado"
+  },
+  {
+   "id": "NAV-002",
+   "nome": "Sala de máquinas"
+  },
+  {
+   "id": "NAV-003",
+   "nome": "Compartimento de carga"
+  },
+  {
+   "id": "NAV-004",
+   "nome": "Destroços externos"
+  }
+ ],
+ "itens": [
+  {
+   "id": "SUC-001",
+   "nome": "Chapa de casco",
+   "grupo": "SUC",
+   "categoria": "metal",
+   "papeis": [
+    "Estrutura"
+   ],
+   "volume_l": 20,
+   "peso_kg": 8,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "danificado"
+   ],
+   "atividades": [
+    "desmontar",
+    "carregar"
+   ]
+  },
+  {
+   "id": "SUC-002",
+   "nome": "Barra de metal",
+   "grupo": "SUC",
+   "categoria": "metal",
+   "papeis": [
+    "Haste"
+   ],
+   "volume_l": 4,
+   "peso_kg": 1.5,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "danificado"
+   ],
+   "atividades": [
+    "desmontar",
+    "cortar"
+   ]
+  },
+  {
+   "id": "SUC-003",
+   "nome": "Cabo de mola",
+   "grupo": "SUC",
+   "categoria": "metal",
+   "papeis": [
+    "Haste flexível"
+   ],
+   "volume_l": 2,
+   "peso_kg": 0.6,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "danificado"
+   ],
+   "atividades": [
+    "desmontar",
+    "curvar"
+   ]
+  },
+  {
+   "id": "SUC-004",
+   "nome": "Cabo de fios",
+   "grupo": "SUC",
+   "categoria": "eletrico",
+   "papeis": [
+    "Ligação"
+   ],
+   "volume_l": 1.5,
+   "peso_kg": 0.3,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "danificado"
+   ],
+   "atividades": [
+    "desmontar",
+    "trançar"
+   ]
+  },
+  {
+   "id": "SUC-005",
+   "nome": "Estilhaço de metal",
+   "grupo": "SUC",
+   "categoria": "metal",
+   "papeis": [
+    "Corte"
+   ],
+   "volume_l": 0.3,
+   "peso_kg": 0.2,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "gasto"
+   ],
+   "atividades": [
+    "quebrar",
+    "cortar"
+   ]
+  },
+  {
+   "id": "SUC-006",
+   "nome": "Bloco de liga",
+   "grupo": "SUC",
+   "categoria": "metal",
+   "papeis": [
+    "Impacto"
+   ],
+   "volume_l": 4,
+   "peso_kg": 6,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo"
+   ],
+   "atividades": [
+    "carregar",
+    "bater"
+   ]
+  },
+  {
+   "id": "SUC-007",
+   "nome": "Lona de emergência",
+   "grupo": "SUC",
+   "categoria": "tecido",
+   "papeis": [
+    "Cobertura"
+   ],
+   "volume_l": 4,
+   "peso_kg": 0.6,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "danificado"
+   ],
+   "atividades": [
+    "desdobrar",
+    "cobrir"
+   ]
+  },
+  {
+   "id": "SUC-008",
+   "nome": "Selante de reparo",
+   "grupo": "SUC",
+   "categoria": "quimico",
+   "papeis": [
+    "Selante"
+   ],
+   "volume_l": 0.5,
+   "peso_kg": 0.5,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "endurecido"
+   ],
+   "atividades": [
+    "aplicar",
+    "aquecer"
+   ]
+  },
+  {
+   "id": "SUC-009",
+   "nome": "Espuma isolante",
+   "grupo": "SUC",
+   "categoria": "sintetico",
+   "papeis": [
+    "Isolante"
+   ],
+   "volume_l": 6,
+   "peso_kg": 0.3,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "danificado"
+   ],
+   "atividades": [
+    "arrancar",
+    "forrar"
+   ]
+  },
+  {
+   "id": "SUC-010",
+   "nome": "Célula de energia",
+   "grupo": "SUC",
+   "categoria": "eletrico",
+   "papeis": [
+    "Faísca"
+   ],
+   "volume_l": 0.4,
+   "peso_kg": 0.4,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "carregada",
+    "descarregada"
+   ],
+   "atividades": [
+    "conectar",
+    "acender"
+   ]
+  },
+  {
+   "id": "SUC-011",
+   "nome": "Papel de manual",
+   "grupo": "SUC",
+   "categoria": "papel",
+   "papeis": [
+    "Acendalha"
+   ],
+   "volume_l": 0.5,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "seco",
+    "molhado"
+   ],
+   "atividades": [
+    "rasgar",
+    "acender"
+   ]
+  },
+  {
+   "id": "SUC-012",
+   "nome": "Bateria velha",
+   "grupo": "SUC",
+   "categoria": "eletrico",
+   "papeis": [
+    "Combustível"
+   ],
+   "volume_l": 1,
+   "peso_kg": 1,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "carregada",
+    "descarregada"
+   ],
+   "atividades": [
+    "conectar",
+    "queimar"
+   ]
+  },
+  {
+   "id": "SUC-013",
+   "nome": "Placa rugosa",
+   "grupo": "SUC",
+   "categoria": "metal",
+   "papeis": [
+    "Base de atrito"
+   ],
+   "volume_l": 1.5,
+   "peso_kg": 0.5,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "danificado"
+   ],
+   "atividades": [
+    "friccionar"
+   ]
+  },
+  {
+   "id": "SUC-014",
+   "nome": "Lata",
+   "grupo": "SUC",
+   "categoria": "metal",
+   "papeis": [
+    "Recipiente"
+   ],
+   "volume_l": 0.8,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "enferrujada",
+    "com_agua"
+   ],
+   "atividades": [
+    "encher",
+    "aquecer"
+   ]
+  },
+  {
+   "id": "SUC-015",
+   "nome": "Carvão de painel",
+   "grupo": "SUC",
+   "categoria": "sintetico",
+   "papeis": [
+    "Filtrante"
+   ],
+   "volume_l": 1,
+   "peso_kg": 0.3,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "gasto"
+   ],
+   "atividades": [
+    "moer",
+    "peneirar"
+   ]
+  },
+  {
+   "id": "SUC-016",
+   "nome": "Ração vencida",
+   "grupo": "SUC",
+   "categoria": "comida",
+   "papeis": [
+    "Alimento"
+   ],
+   "volume_l": 0.5,
+   "peso_kg": 0.3,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fechada",
+    "aberta",
+    "estragada"
+   ],
+   "atividades": [
+    "abrir",
+    "comer"
+   ]
+  },
+  {
+   "id": "SUC-017",
+   "nome": "Barra proteica",
+   "grupo": "SUC",
+   "categoria": "comida",
+   "papeis": [
+    "Proteína"
+   ],
+   "volume_l": 0.2,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fechada",
+    "aberta",
+    "estragada"
+   ],
+   "atividades": [
+    "abrir",
+    "comer"
+   ]
+  },
+  {
+   "id": "SUC-018",
+   "nome": "Pó de ração",
+   "grupo": "SUC",
+   "categoria": "comida",
+   "papeis": [
+    "Isca"
+   ],
+   "volume_l": 0.3,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo"
+   ],
+   "atividades": [
+    "espalhar"
+   ]
+  },
+  {
+   "id": "SUC-019",
+   "nome": "Aletas de plástico",
+   "grupo": "SUC",
+   "categoria": "sintetico",
+   "papeis": [
+    "Estabilizador"
+   ],
+   "volume_l": 0.3,
+   "peso_kg": 0.05,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo"
+   ],
+   "atividades": [
+    "cortar",
+    "fixar"
+   ]
+  },
+  {
+   "id": "SUC-020",
+   "nome": "Gaze",
+   "grupo": "SUC",
+   "categoria": "medico",
+   "papeis": [
+    "Curativo"
+   ],
+   "volume_l": 0.5,
+   "peso_kg": 0.05,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "limpa",
+    "suja"
+   ],
+   "atividades": [
+    "enrolar",
+    "tratar"
+   ]
+  },
+  {
+   "id": "SUC-021",
+   "nome": "Kit saneante",
+   "grupo": "SUC",
+   "categoria": "medico",
+   "papeis": [
+    "Antisséptico"
+   ],
+   "volume_l": 0.6,
+   "peso_kg": 0.3,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "usado"
+   ],
+   "atividades": [
+    "aplicar"
+   ]
+  },
+  {
+   "id": "SUC-022",
+   "nome": "Bastão de luz",
+   "grupo": "SUC",
+   "categoria": "eletrico",
+   "papeis": [
+    "Luz"
+   ],
+   "volume_l": 0.3,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "aceso",
+    "apagado",
+    "descarregado"
+   ],
+   "atividades": [
+    "acender",
+    "apagar"
+   ]
+  },
+  {
+   "id": "SUC-023",
+   "nome": "Farol de emergência",
+   "grupo": "SUC",
+   "categoria": "eletrico",
+   "papeis": [
+    "Sinal",
+    "Luz"
+   ],
+   "volume_l": 2,
+   "peso_kg": 0.8,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "aceso",
+    "apagado",
+    "descarregado"
+   ],
+   "atividades": [
+    "acender",
+    "sinalizar"
+   ]
+  },
+  {
+   "id": "SUC-024",
+   "nome": "Feromônio sintético",
+   "grupo": "SUC",
+   "categoria": "quimico",
+   "papeis": [
+    "Repelente"
+   ],
+   "volume_l": 0.3,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "usado"
+   ],
+   "atividades": [
+    "espalhar"
+   ]
+  },
+  {
+   "id": "SUC-025",
+   "nome": "Fita adesiva",
+   "grupo": "SUC",
+   "categoria": "sintetico",
+   "papeis": [
+    "Selante",
+    "Ligação"
+   ],
+   "volume_l": 0.4,
+   "peso_kg": 0.2,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "gasta"
+   ],
+   "atividades": [
+    "colar",
+    "prender"
+   ]
+  },
+  {
+   "id": "SUC-026",
+   "nome": "Tubo flexível",
+   "grupo": "SUC",
+   "categoria": "sintetico",
+   "papeis": [
+    "Haste flexível",
+    "Recipiente"
+   ],
+   "volume_l": 3,
+   "peso_kg": 0.5,
+   "ambientes": [
+    "NAV-001",
+    "NAV-002",
+    "NAV-003",
+    "NAV-004"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "danificado"
+   ],
+   "atividades": [
+    "desmontar",
+    "curvar"
+   ]
+  },
+  {
+   "id": "SUC-027",
+   "nome": "Água de tanque",
+   "grupo": "SUC",
+   "categoria": "agua",
+   "papeis": [],
+   "volume_l": 1,
+   "peso_kg": 1,
+   "ambientes": [
+    "NAV-002",
+    "NAV-003"
+   ],
+   "disponibilidade": "nave_sucata",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "suja",
+    "fervida",
+    "filtrada"
+   ],
+   "atividades": [
+    "coletar",
+    "purificar",
+    "beber"
+   ]
+  }
+ ]
+}

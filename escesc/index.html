@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR" style="background:#10180f">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#10180f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="Tic-Tac 2.0 — esconde-esconde 3D do bairro: conte até 30, ache a turma e corra pro pique." />
+    <title>Tic-Tac 2.0 · Esconde-Esconde do Bairro</title>
+    <!-- Fontes são opcionais: carregam sem bloquear e o jogo funciona offline com as fontes do sistema -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+  </head>
+  <body style="margin:0;background:#10180f;color:#f0f7ea">
+    <!-- Splash: aparece antes do JavaScript. Se algo falhar, a mensagem de erro surge AQUI (nunca tela branca). -->
+    <div
+      id="boot"
+      style="position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:#10180f;color:#f0f7ea;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center"
+    >
+      <div style="font-size:44px;font-weight:800;letter-spacing:-1px">TIC-TAC</div>
+      <div id="boot-msg" style="max-width:440px;font-size:14px;line-height:1.5;color:#a9bda5">Carregando a praça…</div>
+    </div>
+    <noscript>
+      <div style="position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:24px;background:#10180f;color:#f0f7ea;font-family:system-ui,sans-serif;text-align:center">
+        O Tic-Tac precisa de JavaScript. Ative-o no navegador e recarregue a página.
+      </div>
+    </noscript>
+    <div id="root"></div>
+    <script>
+      (function () {
+        function show(html) {
+          if (window.__ttReady) return;
+          var m = document.getElementById('boot-msg');
+          if (m) {
+            m.style.color = '#ffb3a8';
+            m.innerHTML = html;
+          }
+        }
+        // Erros de carregamento de <script>/<link> não "sobem" até window: capturamos na fase de captura.
+        window.addEventListener(
+          'error',
+          function (e) {
+            var t = e.target;
+            if (t && t !== window && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) {
+              var url = t.src || t.href || '';
+              if (/fonts\.g/.test(url)) return;
+              show(
+                /\/src\/|\.tsx?(\?|$)/.test(url)
+                  ? '<b>Este é o index.html de desenvolvimento.</b><br>O navegador não roda arquivos .tsx. Publique o arquivo <b>dist/index.html</b> gerado por <code>npm run build</code> (veja o README).'
+                  : 'Não foi possível carregar um arquivo do jogo:<br><code>' + url + '</code>'
+              );
+            } else if (e.message) {
+              show('O jogo encontrou um erro ao iniciar:<br><code>' + String(e.message).replace(/</g, '&lt;') + '</code><br>Recarregue a página.');
+            }
+          },
+          true
+        );
+        window.addEventListener('unhandledrejection', function (e) {
+          show('O jogo encontrou um erro ao iniciar:<br><code>' + String((e.reason && e.reason.message) || e.reason).replace(/</g, '&lt;') + '</code>');
+        });
+        setTimeout(function () {
+          show('Está demorando mais que o normal. Verifique a conexão e recarregue a página.');
+        }, 15000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

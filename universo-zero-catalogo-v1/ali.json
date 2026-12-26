@@ -1,0 +1,853 @@
+{
+ "grupo": "ALI",
+ "descricao": "Materiais de um planeta alienígena. Proposta V1.0; mesmos campos novos do NAT.",
+ "territorios": [
+  {
+   "id": "ALI-001",
+   "nome": "Floresta fúngica"
+  },
+  {
+   "id": "ALI-002",
+   "nome": "Lago de névoa"
+  },
+  {
+   "id": "ALI-003",
+   "nome": "Planície de cristais"
+  },
+  {
+   "id": "ALI-004",
+   "nome": "Cavernas luminosas"
+  }
+ ],
+ "itens": [
+  {
+   "id": "ALI-001",
+   "nome": "Osso de criatura",
+   "grupo": "ALI",
+   "categoria": "animal",
+   "papeis": [
+    "Estrutura"
+   ],
+   "volume_l": 12,
+   "peso_kg": 5,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo"
+   ],
+   "atividades": [
+    "cortar",
+    "carregar"
+   ]
+  },
+  {
+   "id": "ALI-002",
+   "nome": "Espinho rígido",
+   "grupo": "ALI",
+   "categoria": "animal",
+   "papeis": [
+    "Haste"
+   ],
+   "volume_l": 2,
+   "peso_kg": 0.4,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo"
+   ],
+   "atividades": [
+    "coletar",
+    "afiar"
+   ]
+  },
+  {
+   "id": "ALI-003",
+   "nome": "Cipó rígido",
+   "grupo": "ALI",
+   "categoria": "vegetal",
+   "papeis": [
+    "Haste flexível"
+   ],
+   "volume_l": 2,
+   "peso_kg": 0.4,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "coletar",
+    "curvar"
+   ]
+  },
+  {
+   "id": "ALI-004",
+   "nome": "Tendão de criatura",
+   "grupo": "ALI",
+   "categoria": "animal",
+   "papeis": [
+    "Ligação"
+   ],
+   "volume_l": 0.4,
+   "peso_kg": 0.06,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "secar",
+    "trançar"
+   ]
+  },
+  {
+   "id": "ALI-005",
+   "nome": "Cristal afiado",
+   "grupo": "ALI",
+   "categoria": "mineral",
+   "papeis": [
+    "Corte"
+   ],
+   "volume_l": 0.3,
+   "peso_kg": 0.3,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "gasto"
+   ],
+   "atividades": [
+    "lascar",
+    "cortar"
+   ]
+  },
+  {
+   "id": "ALI-006",
+   "nome": "Rocha densa",
+   "grupo": "ALI",
+   "categoria": "mineral",
+   "papeis": [
+    "Impacto"
+   ],
+   "volume_l": 4,
+   "peso_kg": 8,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo"
+   ],
+   "atividades": [
+    "carregar",
+    "bater"
+   ]
+  },
+  {
+   "id": "ALI-007",
+   "nome": "Casca de fungo",
+   "grupo": "ALI",
+   "categoria": "vegetal",
+   "papeis": [
+    "Cobertura"
+   ],
+   "volume_l": 5,
+   "peso_kg": 0.4,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "descascar",
+    "cobrir"
+   ]
+  },
+  {
+   "id": "ALI-008",
+   "nome": "Seiva viscosa",
+   "grupo": "ALI",
+   "categoria": "vegetal",
+   "papeis": [
+    "Selante"
+   ],
+   "volume_l": 0.3,
+   "peso_kg": 0.2,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresca",
+    "endurecida"
+   ],
+   "atividades": [
+    "coletar",
+    "aquecer"
+   ]
+  },
+  {
+   "id": "ALI-009",
+   "nome": "Pelo de esporo",
+   "grupo": "ALI",
+   "categoria": "vegetal",
+   "papeis": [
+    "Isolante"
+   ],
+   "volume_l": 3,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "seco",
+    "molhado"
+   ],
+   "atividades": [
+    "coletar",
+    "forrar"
+   ]
+  },
+  {
+   "id": "ALI-010",
+   "nome": "Cristal instável",
+   "grupo": "ALI",
+   "categoria": "mineral",
+   "papeis": [
+    "Faísca"
+   ],
+   "volume_l": 0.2,
+   "peso_kg": 0.2,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "gasto"
+   ],
+   "atividades": [
+    "bater",
+    "acender"
+   ]
+  },
+  {
+   "id": "ALI-011",
+   "nome": "Esporo seco",
+   "grupo": "ALI",
+   "categoria": "vegetal",
+   "papeis": [
+    "Acendalha"
+   ],
+   "volume_l": 1,
+   "peso_kg": 0.05,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "seco",
+    "molhado"
+   ],
+   "atividades": [
+    "coletar",
+    "acender"
+   ]
+  },
+  {
+   "id": "ALI-012",
+   "nome": "Cristal de energia",
+   "grupo": "ALI",
+   "categoria": "mineral",
+   "papeis": [
+    "Combustível"
+   ],
+   "volume_l": 0.8,
+   "peso_kg": 0.6,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "gasto"
+   ],
+   "atividades": [
+    "carregar",
+    "queimar"
+   ]
+  },
+  {
+   "id": "ALI-013",
+   "nome": "Casca rígida",
+   "grupo": "ALI",
+   "categoria": "vegetal",
+   "papeis": [
+    "Base de atrito"
+   ],
+   "volume_l": 1.5,
+   "peso_kg": 0.4,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "seca",
+    "molhada"
+   ],
+   "atividades": [
+    "friccionar"
+   ]
+  },
+  {
+   "id": "ALI-014",
+   "nome": "Casca de ovo grande",
+   "grupo": "ALI",
+   "categoria": "animal",
+   "papeis": [
+    "Recipiente"
+   ],
+   "volume_l": 3,
+   "peso_kg": 0.4,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo",
+    "com_agua"
+   ],
+   "atividades": [
+    "encher"
+   ]
+  },
+  {
+   "id": "ALI-015",
+   "nome": "Argila porosa",
+   "grupo": "ALI",
+   "categoria": "mineral",
+   "papeis": [
+    "Filtrante"
+   ],
+   "volume_l": 2,
+   "peso_kg": 3,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "molhada",
+    "seca"
+   ],
+   "atividades": [
+    "coletar",
+    "peneirar"
+   ]
+  },
+  {
+   "id": "ALI-016",
+   "nome": "Fruto alienígena",
+   "grupo": "ALI",
+   "categoria": "comida",
+   "papeis": [
+    "Alimento"
+   ],
+   "volume_l": 1,
+   "peso_kg": 0.4,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "estragado"
+   ],
+   "atividades": [
+    "coletar",
+    "comer"
+   ]
+  },
+  {
+   "id": "ALI-017",
+   "nome": "Carne de criatura",
+   "grupo": "ALI",
+   "categoria": "comida",
+   "papeis": [
+    "Proteína"
+   ],
+   "volume_l": 4,
+   "peso_kg": 2,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresca",
+    "cozida",
+    "estragada"
+   ],
+   "atividades": [
+    "caçar",
+    "cozinhar"
+   ]
+  },
+  {
+   "id": "ALI-018",
+   "nome": "Fruto perfumado",
+   "grupo": "ALI",
+   "categoria": "comida",
+   "papeis": [
+    "Isca",
+    "Alimento"
+   ],
+   "volume_l": 0.8,
+   "peso_kg": 0.3,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "estragado"
+   ],
+   "atividades": [
+    "coletar",
+    "espalhar"
+   ]
+  },
+  {
+   "id": "ALI-019",
+   "nome": "Membrana",
+   "grupo": "ALI",
+   "categoria": "animal",
+   "papeis": [
+    "Estabilizador"
+   ],
+   "volume_l": 0.5,
+   "peso_kg": 0.05,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresca",
+    "seca"
+   ],
+   "atividades": [
+    "cortar",
+    "fixar"
+   ]
+  },
+  {
+   "id": "ALI-020",
+   "nome": "Musgo medicinal",
+   "grupo": "ALI",
+   "categoria": "vegetal",
+   "papeis": [
+    "Curativo"
+   ],
+   "volume_l": 0.8,
+   "peso_kg": 0.05,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "coletar",
+    "tratar"
+   ]
+  },
+  {
+   "id": "ALI-021",
+   "nome": "Seiva ácida",
+   "grupo": "ALI",
+   "categoria": "vegetal",
+   "papeis": [
+    "Antisséptico"
+   ],
+   "volume_l": 0.3,
+   "peso_kg": 0.2,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresca"
+   ],
+   "atividades": [
+    "coletar",
+    "aplicar"
+   ]
+  },
+  {
+   "id": "ALI-022",
+   "nome": "Fungo luminoso",
+   "grupo": "ALI",
+   "categoria": "vegetal",
+   "papeis": [
+    "Luz"
+   ],
+   "volume_l": 1,
+   "peso_kg": 0.2,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "vivo",
+    "seco"
+   ],
+   "atividades": [
+    "coletar",
+    "carregar"
+   ]
+  },
+  {
+   "id": "ALI-023",
+   "nome": "Cristal refletor",
+   "grupo": "ALI",
+   "categoria": "mineral",
+   "papeis": [
+    "Sinal"
+   ],
+   "volume_l": 0.6,
+   "peso_kg": 0.5,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "novo"
+   ],
+   "atividades": [
+    "posicionar",
+    "sinalizar"
+   ]
+  },
+  {
+   "id": "ALI-024",
+   "nome": "Pó fedido",
+   "grupo": "ALI",
+   "categoria": "vegetal",
+   "papeis": [
+    "Repelente"
+   ],
+   "volume_l": 0.4,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "espalhar"
+   ]
+  },
+  {
+   "id": "ALI-025",
+   "nome": "Fibra de raiz",
+   "grupo": "ALI",
+   "categoria": "vegetal",
+   "papeis": [
+    "Ligação"
+   ],
+   "volume_l": 1.5,
+   "peso_kg": 0.1,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresca",
+    "seca"
+   ],
+   "atividades": [
+    "coletar",
+    "trançar"
+   ]
+  },
+  {
+   "id": "ALI-026",
+   "nome": "Couro de criatura",
+   "grupo": "ALI",
+   "categoria": "animal",
+   "papeis": [
+    "Cobertura",
+    "Ligação"
+   ],
+   "volume_l": 5,
+   "peso_kg": 1.2,
+   "ambientes": [
+    "ALI-001",
+    "ALI-002",
+    "ALI-003",
+    "ALI-004"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "fresco",
+    "seco"
+   ],
+   "atividades": [
+    "curtir",
+    "cortar"
+   ]
+  },
+  {
+   "id": "ALI-027",
+   "nome": "Água de névoa",
+   "grupo": "ALI",
+   "categoria": "agua",
+   "papeis": [],
+   "volume_l": 1,
+   "peso_kg": 1,
+   "ambientes": [
+    "ALI-002"
+   ],
+   "disponibilidade": "alien_natural",
+   "instalacao": "transportavel",
+   "manipulavel": true,
+   "compatibilidade": [
+    "COMP-02"
+   ],
+   "estados": [
+    "suja",
+    "fervida",
+    "filtrada"
+   ],
+   "atividades": [
+    "coletar",
+    "purificar",
+    "beber"
+   ]
+  }
+ ]
+}

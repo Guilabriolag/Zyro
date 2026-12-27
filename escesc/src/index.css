@@ -1,0 +1,482 @@
+@import "tailwindcss";
+
+/* O Tailwind varre o projeto atrás de classes. Sem estas exclusões ele lia o próprio build copiado
+   em release/ e o resultado mudava a cada build (deixava de ser reproduzível). */
+@source not "../release";
+@source not "../scripts";
+
+@layer base {
+  :root {
+    --bg: #10180f;
+    --panel: rgba(12, 22, 14, 0.9);
+    --line: rgba(200, 240, 190, 0.22);
+    --ink: #f0f7ea;
+    --mut: #a9bda5;
+    --acc: #8fd66f;
+    --warn: #f0b958;
+    --bad: #ff7a6b;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html,
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Trava a página no lugar (sem "elástico" do iOS nem barra de endereço empurrando o jogo) */
+  body {
+    position: fixed;
+    inset: 0;
+  }
+
+  button {
+    font-family: inherit;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-scroll {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: rgba(12, 22, 14, 0.4);
+  border-radius: 8px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(143, 214, 111, 0.35);
+  border-radius: 8px;
+}
+
+/* ---------- HUD ---------- */
+.tt-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 10px)
+    calc(env(safe-area-inset-bottom, 0px) + 12px) calc(env(safe-area-inset-left, 0px) + 10px);
+}
+
+.tt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.tt-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: auto;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  transition: background 0.15s, transform 0.1s;
+}
+.tt-iconbtn:active {
+  transform: scale(0.94);
+  background: rgba(40, 70, 44, 0.95);
+}
+
+.tt-minimap {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: #0d1a10;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+.tt-minimap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@media (min-width: 768px) and (min-height: 560px) {
+  .tt-minimap {
+    width: 136px;
+    height: 136px;
+  }
+}
+
+/* Joystick: só visual — o toque é tratado no canvas (joystick flutuante) */
+.tt-joy {
+  position: relative;
+  width: 122px;
+  height: 122px;
+  border-radius: 50%;
+  background: rgba(12, 22, 14, 0.5);
+  border: 1px solid var(--line);
+  pointer-events: none;
+  will-change: transform;
+  transition: background 0.15s, border-color 0.15s;
+}
+.tt-joy.on {
+  background: rgba(12, 22, 14, 0.82);
+  border-color: var(--acc);
+}
+.tt-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50px;
+  height: 50px;
+  margin: -25px 0 0 -25px;
+  border-radius: 50%;
+  background: rgba(143, 214, 111, 0.55);
+  border: 1px solid var(--acc);
+  will-change: transform;
+}
+
+.tt-act {
+  min-width: 150px;
+  height: 66px;
+  padding: 0 18px;
+  border-radius: 20px;
+  border: 1px solid #d3f5c0;
+  background: linear-gradient(135deg, #8fd66f, #5aa84a);
+  color: #0a1a08;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+  transition: transform 0.08s;
+  animation: tt-pop 0.18s ease-out;
+}
+.tt-act:active {
+  transform: scale(0.95);
+}
+.tt-act.dim {
+  background: rgba(12, 22, 14, 0.85);
+  color: var(--mut);
+  border-color: var(--line);
+}
+
+.tt-sprint {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  pointer-events: auto;
+  touch-action: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  transition: background 0.1s, transform 0.08s;
+}
+.tt-sprint.on {
+  background: var(--acc);
+  color: #0a1a08;
+  transform: scale(1.06);
+}
+
+.tt-ctx {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: auto;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  animation: tt-pop 0.18s ease-out;
+  transition: transform 0.08s;
+}
+.tt-ctx:active {
+  transform: scale(0.95);
+}
+
+/* Coluna central (troféu, contagem, avisos, toast): nunca disputa espaço com o minimapa */
+.tt-center {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 23%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+@media (orientation: portrait) and (max-width: 640px) {
+  .tt-center {
+    top: calc(env(safe-area-inset-top, 0px) + 224px);
+  }
+}
+@media (orientation: landscape) and (max-height: 440px) {
+  .tt-center {
+    top: calc(env(safe-area-inset-top, 0px) + 56px);
+    padding: 0 190px;
+  }
+}
+
+.tt-toast {
+  max-width: min(88vw, 460px);
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(12, 22, 14, 0.94);
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.tt-toast.off {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.tt-toast.good {
+  border-left-color: var(--acc);
+}
+.tt-toast.warn {
+  border-left-color: var(--warn);
+}
+.tt-toast.bad {
+  border-left-color: var(--bad);
+}
+
+.tt-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(12, 22, 14, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  will-change: transform;
+}
+.tt-bubble i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.tt-bubble b {
+  color: var(--mut);
+}
+
+.tt-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+}
+.tt-flash.bad {
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(255, 70, 50, 0.75));
+  animation: tt-flash 0.8s ease-out;
+}
+.tt-flash.good {
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(143, 214, 111, 0.7));
+  animation: tt-flash 0.8s ease-out;
+}
+
+/* Dica da primeira partida: só em telas de toque */
+.tt-coach {
+  display: none;
+  max-width: 230px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(12, 22, 14, 0.92);
+  border: 1px solid rgba(143, 214, 111, 0.5);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  animation: tt-pop 0.25s ease-out;
+}
+.tt-coach b {
+  color: var(--acc);
+}
+@media (pointer: coarse) {
+  .tt-coach {
+    display: block;
+  }
+}
+@media (max-height: 440px) {
+  .tt-coach {
+    display: none;
+  }
+}
+
+.tt-kbd {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tt-kbd {
+    display: block;
+  }
+}
+
+.tt-sheet {
+  animation: tt-pop 0.2s ease-out;
+}
+
+.tt-bar > i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: var(--acc);
+  animation: tt-fill linear forwards;
+}
+
+@keyframes tt-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes tt-pop {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes tt-flash {
+  0% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes tt-big {
+  0% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+}
+@keyframes tt-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 213, 79, 0.7), 0 8px 22px rgba(0, 0, 0, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(255, 213, 79, 0), 0 8px 22px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Celular deitado: tudo um pouco mais compacto */
+@media (max-height: 440px) {
+  .tt-joy {
+    width: 104px;
+    height: 104px;
+  }
+  .tt-act {
+    height: 56px;
+    min-width: 132px;
+  }
+  .tt-sprint {
+    width: 56px;
+    height: 56px;
+  }
+  .tt-minimap {
+    width: 88px;
+    height: 88px;
+  }
+  .tt-ctx {
+    height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tt-act,
+  .tt-ctx,
+  .tt-sheet,
+  .tt-flash.bad,
+  .tt-flash.good {
+    animation: none;
+  }
+}

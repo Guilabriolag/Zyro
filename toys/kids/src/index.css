@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg: #0e170d;
+    --panel: rgba(12, 22, 14, 0.92);
+    --line: rgba(200, 240, 190, 0.24);
+    --ink: #f0f7ea;
+    --mut: #a9bda5;
+    --acc: #8fd66f;
+    --warn: #f0b958;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  button {
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+}
+
+.font-display {
+  font-family: 'Fredoka', sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Custom scrollbar for lab/roadmap/tutorial drawers */
+.custom-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: rgba(12, 22, 14, 0.4);
+  border-radius: 8px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(143, 214, 111, 0.35);
+  border-radius: 8px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(143, 214, 111, 0.6);
+}
+
+@keyframes pulse-ring {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.94;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+.animate-pulse-soft {
+  animation: pulse-ring 1.8s infinite ease-in-out;
+}

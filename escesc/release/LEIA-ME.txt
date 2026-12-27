@@ -1,0 +1,20 @@
+TIC-TAC 2.1 — Esconde-Esconde do Bairro
+========================================
+
+tic-tac-2.html  → ESTE é o arquivo para publicar. HTML único: JavaScript e CSS já estão dentro dele.
+
+Como publicar no GitHub Pages:
+  1. Copie tic-tac-2.html para o repositório do site (ex.: Zyro/toys/kids/tic-tac-2.html).
+     Pode renomear e colocar em qualquer pasta.
+  2. Commit + push.
+  3. Abra https://SEU-USUARIO.github.io/Zyro/toys/kids/tic-tac-2.html
+
+Não publique o index.html da raiz do projeto nem a pasta src/ — isso dá tela branca.
+
+Gerado em:  2026-12-25T15:37:44.127Z
+Tamanho:    895 kB (248 kB com gzip, que é como o GitHub Pages entrega)
+SHA-256:    e33aa0a69839553bfca209c9202cf1bd23df90d1c8ab3ad0bc6beae1c78c0cdd
+Build:      vite 7.3.8 · react 19.2.6 · three 0.187.0
+
+RELATORIO-TESTES.txt (quando presente) traz o resultado da bateria automatizada rodada sobre
+este mesmo arquivo — confira se o SHA-256 de lá é igual ao daqui.

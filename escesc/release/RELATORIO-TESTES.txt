@@ -1,0 +1,102 @@
+TIC-TAC 2.1 — relatório da bateria automatizada (scripts/smoke-test.mjs)
+=========================================================================
+Data:            2026-12-25T15:40:25.900Z
+Arquivo testado: dist/index.html  (SHA-256 e33aa0a69839553bfca209c9202cf1bd23df90d1c8ab3ad0bc6beae1c78c0cdd)
+Navegador:       Chromium 131.0.6778.33 headless, WebGL por software (SwiftShader)
+Servido em:      http://localhost:4173/Zyro/toys/kids/tic-tac-2/  (subcaminho, como no GitHub Pages) e via file://
+Execução completa.
+
+O que este relatório NÃO cobre:
+  - aparelho físico: o celular aqui é EMULADO (viewport, toque, densidade de pixels);
+  - Safari/iOS e GPUs reais (desempenho real não foi medido);
+  - a URL publicada no GitHub Pages (o teste usa um servidor local equivalente).
+
+PASS  dist/index.html é autossuficiente (só fontes opcionais são externas)  → ok
+PASS  dist/index.html não aponta para /src/
+PASS  dist/index.html não usa caminhos absolutos da raiz do domínio
+      tamanho: 894 kB
+PASS  desktop: carrega em subcaminho sem tela branca (splash removido, menu visível)
+PASS  lab: desligar um modificador é salvo
+PASS  lab: Esc fecha o painel
+PASS  desktop: rodada começa (HUD "ESCONDA-SE!")
+PASS  desktop: teclado move o jogador  → 6.08 m
+PASS  desktop: draw calls por quadro sob controle (< 140)  → 65
+PASS  menu: abrir pausa o jogo
+PASS  menu: relógio congelado durante a pausa
+PASS  menu: continuar retoma o jogo
+PASS  procurador: INSPECIONAR acha o amigo escondido (sequência 1/3)
+PASS  procurador: alcançar antes do pique prende o amigo
+PASS  progresso: XP e troféu "Olho de Águia" gravados
+PASS  Salve Todos: liberta os presos
+PASS  tutorial: fim do episódio volta para a lista e marca como visto
+PASS  tutorial: fechar a lista volta para a tela inicial (antes ficava sem saída)
+PASS  tutorial: os 9 episódios rodam todas as cenas sem erro
+PASS  prática guiada: avança ao cumprir o objetivo
+PASS  progresso: XP continua após recarregar a página  → 245 XP
+PASS  progresso: save corrompido é ignorado e o jogo abre normalmente
+PASS  progresso: XP absurdo (1e300) não trava e é limitado ao teto
+PASS  progresso: save legado é migrado (55 XP) e a chave antiga é apagada
+PASS  progresso: depois de apagar o save, o legado não volta
+PASS  celular retrato: tela inicial cabe/rola dentro da tela
+PASS  celular retrato: joystick nasce sob o polegar
+PASS  celular retrato: polegar esquerdo move o personagem  → 13.08 m
+PASS  celular retrato: segundo dedo gira a câmera ao mesmo tempo  → 0.48 rad
+PASS  celular retrato: joystick solta e volta ao lugar
+PASS  celular retrato: pinça dá zoom
+PASS  celular retrato: botão de ação tem tamanho de toque (≥ 48 px)  → 140×62
+PASS  celular retrato: tocar em ESCONDER-SE esconde o jogador
+PASS  celular retrato: assobio funciona por toque
+PASS  celular retrato: câmera não entra dentro das casas
+PASS  celular retrato: minimapa não cobre os controles
+PASS  celular retrato: joystick e botões não se sobrepõem
+PASS  celular retrato: HUD inteiro dentro da tela
+PASS  celular retrato: qualidade adaptativa ativa  → pixel ratio interno = 0.75
+PASS  celular paisagem: tela inicial cabe/rola dentro da tela
+PASS  celular paisagem: joystick nasce sob o polegar
+PASS  celular paisagem: polegar esquerdo move o personagem  → 5.67 m
+PASS  celular paisagem: segundo dedo gira a câmera ao mesmo tempo  → 0.48 rad
+PASS  celular paisagem: joystick solta e volta ao lugar
+PASS  celular paisagem: pinça dá zoom
+PASS  celular paisagem: botão de ação tem tamanho de toque (≥ 48 px)  → 152×56
+PASS  celular paisagem: tocar em ESCONDER-SE esconde o jogador
+PASS  celular paisagem: assobio funciona por toque
+PASS  celular paisagem: câmera não entra dentro das casas
+PASS  celular paisagem: minimapa não cobre os controles
+PASS  celular paisagem: joystick e botões não se sobrepõem
+PASS  celular paisagem: HUD inteiro dentro da tela
+PASS  celular paisagem: qualidade adaptativa ativa  → pixel ratio interno = 0.75
+PASS  tutorial — ep. 3: quem está na mureta é visto pelo cone do procurador
+PASS  tutorial — ep. 4: o jogador chega ao vaso
+PASS  tutorial — ep. 4: sai e se esconde no barril
+PASS  tutorial — ep. 5: o procurador inspeciona o vaso vazio a tempo
+PASS  tutorial — ep. 5: e acha o amigo no barril
+PASS  tutorial — ep. 6: o achado chega ao pique e se salva
+PASS  tutorial — ep. 6: o outro é pego antes do pique
+PASS  tutorial — ep. 6: três presos em sequência
+PASS  tutorial — ep. 7: o cachorro fareja e marca a pista
+PASS  tutorial — ep. 9: Salve Todos liberta os presos
+PASS  tutorial — ep. 9: o biscoito faz amizade com o cachorro
+PASS  navegação: contornar uma casa — chega sem atravessar nada  → caminho 1.13× a linha reta
+PASS  navegação: cruzar a praça (coreto no meio) — chega sem atravessar nada  → caminho 1.11× a linha reta
+PASS  navegação: passar entre duas barracas da feira — chega sem atravessar nada  → caminho 1× a linha reta
+PASS  navegação: diagonal do bairro inteiro — chega sem atravessar nada  → caminho 1.13× a linha reta
+PASS  navegação: de uma rua à outra por trás das casas — chega sem atravessar nada  → caminho 0.99× a linha reta
+PASS  navegação: os 30 esconderijos são alcançáveis a pé  → 0 bloqueados
+PASS  navegação: nenhum NPC precisou da válvula de atravessar  → {"detours":11,"escapes":0,"giveUps":0,"ghosts":0}
+PASS  memória: NPC evita o esconderijo onde foi achado  → 199/200 escolhas
+PASS  personalidade: Rafa tende a vaso/arbusto (acaso seria 33%) sem ser previsível demais  → 68%
+PASS  personalidade: Dudu fica mais perto do pique que Biel  → Dudu 20.8 m · Biel 29.8 m
+PASS  simulação de 25 min: nenhuma inconsistência de estado  → ok
+PASS  simulação: o rodízio de procurador acontece  → procuradores: 1,5,3,6,10,0
+PASS  simulação: sem erros de JavaScript
+PASS  simulação: nenhum NPC ou cachorro dentro de casa em 45 mil quadros  → {"clips":0,"detours":1489,"escapes":0,"giveUps":0,"ghosts":0}
+PASS  simulação: válvula de emergência da navegação usada no máximo 1 vez (nunca em casas)  → 0 uso(s)
+      fases vistas: count, search, over · estados: free, seek, hide, jail, run, found, rescue · máx. presos: 4
+      stats salvos: {"xp":315,"sats":47,"unlockedAchievements":["cheeky_whistle","first_find"],"totalFound":15,"totalSelfSaves":0,"totalSalveTodos":0,"roundsPlayed":13}
+PASS  simulação: sem laço de achar/salvar no pique (achados plausíveis)  → 15 achados em 25 min
+PASS  sem WebGL: mostra explicação em vez de tela branca
+PASS  index.html de desenvolvimento publicado por engano: avisa o que fazer em vez de tela branca
+PASS  abre direto do arquivo (file://), sem servidor
+PASS  nenhum erro de JavaScript/WebGL/rede no console durante os testes
+
+84/84 verificações passaram.
